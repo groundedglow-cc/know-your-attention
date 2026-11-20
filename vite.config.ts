@@ -21,7 +21,11 @@ export default defineConfig({
           for (const game of ['candy', 'tictactoe', 'memory']) {
             if (url.pathname === `/game/${game}` || url.pathname === `/game/${game}/`) {
               req.url = `/game/${game}/index.html${url.search}`;
+              return next();
             }
+          }
+          if (url.pathname === '/productivity/memory-build' || url.pathname === '/productivity/memory-build/') {
+            req.url = `/productivity/memory-build/index.html${url.search}`;
           }
           next();
         });
