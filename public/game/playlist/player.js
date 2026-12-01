@@ -17,6 +17,7 @@ try {
 } catch {
   storageError = true;
 }
+data.settings = { ...defaults, ...data.settings };
 
 let phase = 'idle';
 let player;
@@ -50,7 +51,16 @@ function renderQueue() {
   ui.songs.replaceChildren(...songs.map(({ id, title }, index) => {
     const row = document.createElement('li');
     const rating = latest(data.history, id);
-    row.textContent = title;
+    if (data.settings.allowSelection) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'song-select';
+      button.textContent = title;
+      button.onclick = () => selectSong(index);
+      row.append(button);
+    } else {
+      row.textContent = title;
+    }
     if (index === data.cursor.index) row.setAttribute('aria-current', 'true');
     if (rating !== undefined) {
       const detail = document.createElement('small');
@@ -66,6 +76,20 @@ function renderQueue() {
     }
     return row;
   }));
+}
+
+function selectSong(index) {
+  if (!data.settings.allowSelection || phase === 'gate') return;
+  if (due()) return openGate();
+  if (phase === 'idle') {
+    pendingMinutes = data.settings.minutes;
+    unavailable.clear();
+  }
+  unavailable.delete(songs[index].id);
+  data.cursor = { index, round: data.cursor.round, completed: 0 };
+  bonus = false;
+  save();
+  playPass();
 }
 
 function renderTrack() {
@@ -91,6 +115,13 @@ function updateClock(now = Date.now()) {
   const seconds = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : pendingMinutes * 60;
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   if (ui.clock.value !== clock) ui.clock.value = clock;
+}
+
+function leaveVideoFullscreen() {
+  const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!fullscreen || !ui['player-shell'].contains(fullscreen)) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit) Promise.resolve(exit.call(document)).catch(() => {});
 }
 
 function loadApi() {
@@ -199,6 +230,7 @@ function playerState({ data: state, target }) {
 }
 
 function completePass() {
+  leaveVideoFullscreen();
   const { cursor, lastRound } = data;
   cursor.completed++;
   const finished = bonus || cursor.completed >= repeatTarget(data, song().id);
@@ -206,7 +238,10 @@ function completePass() {
   if (finished) lastRound[song().id] = cursor.round;
   save();
   if (due()) return openGate();
-  if (!finished) return playPass();
+  if (!finished) {
+    ui.status.textContent = '正在准备下一遍。';
+    return playPass();
+  }
 
   phase = 'switching';
   switchingAt = Date.now() + 5000;
@@ -285,7 +320,9 @@ function tick() {
   if (phase === 'playing' && !feedbackClosed && player?.getPlayerState() === 1) {
     const duration = player.getDuration();
     const remaining = duration - player.getCurrentTime();
-    ui.feedback.hidden = !(duration > 0 && remaining <= 10 && remaining > 0);
+    const showFeedback = duration > 0 && remaining <= 10 && remaining > 0;
+    ui.feedback.hidden = !showFeedback;
+    if (showFeedback) leaveVideoFullscreen();
   }
 }
 
@@ -327,12 +364,13 @@ ui['show-settings'].onclick = () => {
   for (const [name, value] of Object.entries({ minutes, new: repeats[0], middle: repeats[1], known: repeats[2] })) {
     fields.namedItem(name).value = value;
   }
+  fields.namedItem('allowSelection').checked = data.settings.allowSelection;
   ui.settings.showModal();
 };
 ui['settings-form'].onsubmit = event => {
   event.preventDefault();
   const values = new FormData(event.currentTarget);
-  data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))) };
+  data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))), allowSelection: values.has('allowSelection') };
   if (phase === 'idle') pendingMinutes = data.settings.minutes;
   save();
   renderTrack();
