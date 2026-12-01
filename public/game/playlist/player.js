@@ -1,4 +1,4 @@
-import { songs, levels, defaults, latest, repeatTarget, nextSong } from './playlist.mjs';
+import { songs, levels, defaults, latest, repeatTarget, nextSong } from './playlist.js';
 
 const key = 'know-your-attention.playlist.v1';
 const byId = id => document.getElementById(id);
