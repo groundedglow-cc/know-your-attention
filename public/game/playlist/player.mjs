@@ -1,0 +1,394 @@
+import { songs, levels, defaults, latest, repeatTarget, nextSong } from './playlist.mjs';
+
+const key = 'know-your-attention.playlist.v1';
+const byId = id => document.getElementById(id);
+const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(node => [node.id, node]));
+
+let data = {
+  settings: structuredClone(defaults),
+  cursor: { index: 0, round: 1, completed: 0 },
+  lastRound: {},
+  history: [],
+};
+let storageError = false;
+try {
+  const saved = localStorage.getItem(key);
+  if (saved) data = JSON.parse(saved);
+} catch {
+  storageError = true;
+}
+
+let phase = 'idle';
+let player;
+let playerReady = false;
+let apiPromise;
+let deadline = 0;
+let pendingMinutes = data.settings.minutes;
+let switchingAt = 0;
+let loadTimeout = 0;
+let hasStartedPass = false;
+let bonus = false;
+let feedbackClosed = false;
+let questionAnswer;
+let verified = false;
+const unavailable = new Set();
+const song = () => songs[data.cursor.index];
+const due = () => deadline && Date.now() >= deadline;
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    storageError = false;
+  } catch {
+    storageError = true;
+  }
+  ui.status.textContent = storageError ? '浏览器暂时无法保存设置和反馈。' : '';
+}
+
+function renderQueue() {
+  ui.total.textContent = `${songs.length} 首`;
+  ui.songs.replaceChildren(...songs.map(({ id, title }, index) => {
+    const row = document.createElement('li');
+    const rating = latest(data.history, id);
+    row.textContent = title;
+    if (index === data.cursor.index) row.setAttribute('aria-current', 'true');
+    if (rating !== undefined) {
+      const detail = document.createElement('small');
+      const best = data.history.reduce((max, record) => record.id === id ? Math.max(max, record.level) : max, 0);
+      const label = (prefix, level) => {
+        const span = document.createElement('span');
+        span.className = `level-${level}`;
+        span.textContent = `${prefix} ${levels[level]}`;
+        return span;
+      };
+      detail.append(label('最近', rating), ' · ', label('最佳', best));
+      row.append(detail);
+    }
+    return row;
+  }));
+}
+
+function renderTrack() {
+  ui.track.textContent = song().title;
+  const target = repeatTarget(data, song().id);
+  const current = Math.min(data.cursor.completed + 1, target);
+  ui.repetition.textContent = bonus ? '加播一遍' : `第 ${current} 遍 / 共 ${target} 遍`;
+  renderQueue();
+}
+
+function showStage(message, { start = '', next = false, replay = false } = {}) {
+  ui['player-shell'].hidden = true;
+  ui['stage-message'].hidden = false;
+  ui.feedback.hidden = true;
+  ui.message.textContent = message;
+  ui.start.hidden = !start;
+  ui.start.textContent = start;
+  ui.next.hidden = !next;
+  ui.replay.hidden = !replay;
+}
+
+function updateClock(now = Date.now()) {
+  const seconds = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : pendingMinutes * 60;
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  if (ui.clock.value !== clock) ui.clock.value = clock;
+}
+
+function loadApi() {
+  if (window.YT?.Player) return Promise.resolve();
+  if (apiPromise) return apiPromise;
+  apiPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const timer = setTimeout(fail, 12000);
+    function fail() {
+      clearTimeout(timer);
+      script.remove();
+      reject(new Error('YouTube 播放器加载失败'));
+    }
+    window.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch(error => {
+    apiPromise = undefined;
+    throw error;
+  });
+  return apiPromise;
+}
+
+async function playPass() {
+  if (due()) return openGate();
+  phase = 'loading';
+  hasStartedPass = false;
+  feedbackClosed = false;
+  renderTrack();
+  ui.feedback.hidden = true;
+  ui.start.hidden = true;
+  ui['stage-message'].hidden = true;
+  ui['player-shell'].hidden = false;
+  try {
+    await loadApi();
+    if (phase !== 'loading') return;
+    if (due()) return openGate();
+    clearTimeout(loadTimeout);
+    loadTimeout = setTimeout(() => {
+      if (phase === 'loading') handleError('加载超时，请重试或跳到下一首。');
+    }, 18000);
+    if (player) {
+      player.loadVideoById(song().id);
+      return;
+    }
+    player = new window.YT.Player('player', {
+      videoId: song().id,
+      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+      events: {
+        onReady: ({ target }) => {
+          playerReady = true;
+          if (phase === 'loading' && !due()) target.playVideo();
+        },
+        onStateChange: playerState,
+        onAutoplayBlocked: () => {
+          if (phase !== 'loading') return;
+          clearTimeout(loadTimeout);
+          phase = 'blocked';
+          ui.status.textContent = '请点击视频上的播放按钮继续。';
+        },
+        onError: ({ data: code }) => handleError(`这首暂时无法嵌入播放（${code}）。`, true),
+      },
+    });
+  } catch {
+    handleError('YouTube 播放器加载失败，请检查网络后重试。');
+  }
+}
+
+function handleError(message, canSkip = false) {
+  if (!['loading', 'playing', 'blocked'].includes(phase)) return;
+  clearTimeout(loadTimeout);
+  phase = 'error';
+  player?.stopVideo?.();
+  // An iframe that never reported readiness cannot accept another load command.
+  if (player && !playerReady) {
+    player.destroy?.();
+    player = undefined;
+    const mount = document.createElement('div');
+    mount.id = 'player';
+    ui['player-shell'].replaceChildren(mount);
+  }
+  if (canSkip) unavailable.add(song().id);
+  showStage(message, { start: '重试', next: canSkip });
+  if (due()) openGate();
+}
+
+function playerState({ data: state, target }) {
+  if (state === 1) {
+    if (!['playing', 'loading', 'blocked'].includes(phase)) {
+      target.stopVideo();
+      return;
+    }
+    if (due() && !hasStartedPass) return openGate();
+    clearTimeout(loadTimeout);
+    if (!deadline) deadline = Date.now() + pendingMinutes * 60000;
+    phase = 'playing';
+    hasStartedPass = true;
+    ui.status.textContent = storageError ? '浏览器暂时无法保存设置和反馈。' : '';
+    updateClock();
+  }
+  if (state === 0 && phase === 'playing' && hasStartedPass) completePass();
+}
+
+function completePass() {
+  const { cursor, lastRound } = data;
+  cursor.completed++;
+  const finished = bonus || cursor.completed >= repeatTarget(data, song().id);
+  bonus = false;
+  if (finished) lastRound[song().id] = cursor.round;
+  save();
+  if (due()) return openGate();
+  if (!finished) return playPass();
+
+  phase = 'switching';
+  switchingAt = Date.now() + 5000;
+  showSwitch(5);
+}
+
+function showSwitch(seconds) {
+  const upcoming = nextSong(data, unavailable);
+  const label = upcoming ? `${seconds} 秒后播放《${songs[upcoming.index].title}》` : '歌单中暂时没有可播放的曲目。';
+  if (ui.message.textContent !== label) showStage(label, { next: !!upcoming, replay: true });
+}
+
+function advance() {
+  if (due()) return openGate();
+  const next = nextSong(data, unavailable);
+  if (!next) {
+    phase = 'idle';
+    deadline = 0;
+    showStage('歌单中暂时没有可播放的曲目。', { start: '重新尝试' });
+    return;
+  }
+  data.cursor = next;
+  bonus = false;
+  save();
+  playPass();
+}
+
+function resumeQueue() {
+  if (bonus) return playPass();
+  const { cursor, lastRound } = data;
+  if (lastRound[song().id] === cursor.round) return advance();
+  playPass();
+}
+
+function openGate() {
+  if (phase === 'gate') return;
+  phase = 'gate';
+  clearTimeout(loadTimeout);
+  hasStartedPass = false;
+  player?.stopVideo?.();
+  updateClock();
+  showStage('本次播放时间到了。');
+  for (const id of ['settings', 'history']) if (ui[id].open) ui[id].close();
+
+  const left = 2 + Math.floor(Math.random() * 8);
+  const right = 2 + Math.floor(Math.random() * 8);
+  questionAnswer = left * right;
+  verified = false;
+  ui.question.textContent = `${left} × ${right} = ?`;
+  ui['answer-form'].reset();
+  ui['extend-form'].reset();
+  ui['answer-error'].textContent = '';
+  ui['answer-form'].hidden = false;
+  ui['extend-form'].hidden = true;
+  ui.gate.showModal();
+  ui['answer-form'].elements.answer.focus();
+}
+
+function extend(minutes) {
+  if (phase !== 'gate' || !verified || !Number.isInteger(minutes) || minutes < 1 || minutes > 180) return;
+  deadline = Date.now() + minutes * 60000;
+  phase = 'idle';
+  ui.gate.close();
+  resumeQueue();
+}
+
+function tick() {
+  const now = Date.now();
+  updateClock(now);
+  if (phase === 'gate' || phase === 'idle') return;
+  if (due() && !(phase === 'playing' && hasStartedPass)) return openGate();
+  if (phase === 'switching') {
+    if (now >= switchingAt) advance();
+    else showSwitch(Math.ceil((switchingAt - now) / 1000));
+  }
+  if (phase === 'playing' && !feedbackClosed && player?.getPlayerState() === 1) {
+    const duration = player.getDuration();
+    const remaining = duration - player.getCurrentTime();
+    ui.feedback.hidden = !(duration > 0 && remaining <= 10 && remaining > 0);
+  }
+}
+
+ui.start.onclick = () => {
+  if (phase === 'error') {
+    unavailable.delete(song().id);
+    return playPass();
+  }
+  if (phase !== 'idle') return;
+  pendingMinutes = data.settings.minutes;
+  unavailable.clear();
+  resumeQueue();
+};
+ui.next.onclick = () => advance();
+ui.replay.onclick = () => {
+  if (phase !== 'switching') return;
+  if (due()) return openGate();
+  bonus = true;
+  playPass();
+};
+
+ui['dismiss-feedback'].onclick = () => {
+  feedbackClosed = true;
+  ui.feedback.hidden = true;
+};
+for (const button of ui.feedback.querySelectorAll('[data-level]')) {
+  button.onclick = () => {
+    if (phase !== 'playing' || feedbackClosed) return;
+    data.history.push({ id: song().id, level: Number(button.dataset.level), at: Date.now() });
+    save();
+    ui['dismiss-feedback'].click();
+    renderTrack();
+  };
+}
+
+ui['show-settings'].onclick = () => {
+  const { minutes, repeats } = data.settings;
+  const fields = ui['settings-form'].elements;
+  for (const [name, value] of Object.entries({ minutes, new: repeats[0], middle: repeats[1], known: repeats[2] })) {
+    fields.namedItem(name).value = value;
+  }
+  ui.settings.showModal();
+};
+ui['settings-form'].onsubmit = event => {
+  event.preventDefault();
+  const values = new FormData(event.currentTarget);
+  data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))) };
+  if (phase === 'idle') pendingMinutes = data.settings.minutes;
+  save();
+  renderTrack();
+  updateClock();
+  ui.settings.close();
+};
+
+ui['show-history'].onclick = () => {
+  const time = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
+  const items = data.history.slice().reverse().map(({ id, level, at }) => {
+    const row = document.createElement('li');
+    row.textContent = `${songs.find(item => item.id === id)?.title ?? id} · ${levels[level]} · ${time.format(at)}`;
+    return row;
+  });
+  if (!items.length) {
+    const row = document.createElement('li');
+    row.textContent = '还没有反馈记录。';
+    items.push(row);
+  }
+  ui.records.replaceChildren(...items);
+  ui.history.showModal();
+};
+for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => byId(button.dataset.close).close();
+
+ui['answer-form'].onsubmit = event => {
+  event.preventDefault();
+  if (phase !== 'gate' || verified) return;
+  if (Number(new FormData(event.currentTarget).get('answer')) !== questionAnswer) {
+    ui['answer-error'].textContent = '答案不对，再试一次。';
+    return;
+  }
+  verified = true;
+  ui['answer-form'].hidden = true;
+  ui['extend-form'].hidden = false;
+  ui['extend-form'].querySelector('button').focus();
+};
+for (const button of ui['extend-form'].querySelectorAll('[data-minutes]')) {
+  button.onclick = () => extend(Number(button.dataset.minutes));
+}
+ui['extend-form'].onsubmit = event => {
+  event.preventDefault();
+  extend(Number(new FormData(event.currentTarget).get('custom')));
+};
+ui.gate.oncancel = event => event.preventDefault();
+ui.end.onclick = () => {
+  phase = 'idle';
+  deadline = 0;
+  bonus = false;
+  pendingMinutes = data.settings.minutes;
+  ui.gate.close();
+  showStage('下次可以接着听。', { start: '开始播放' });
+  updateClock();
+};
+
+renderTrack();
+updateClock();
+if (storageError) ui.status.textContent = '浏览器暂时无法读取已保存的设置和反馈。';
+showStage('准备好就开始听歌。', { start: '开始播放' });
+setInterval(tick, 250);

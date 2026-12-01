@@ -1,0 +1,51 @@
+export const songs = [
+  ['lDK6wPj-b8A', '头、肩、膝、脚'],
+  ['r63TEFAHfzE', 'おかたづけ——收拾整理'],
+  ['Q9ocYaQs3g4', 'こんにちは！——你好'],
+  ['LqxbNVC0S-8', 'あおがみえる——看见蓝色了'],
+  ['WiRbpBwxhfc', 'あるこう あるこう——走一走'],
+  ['vKe6Vtfcyb8', 'ちっちゃなゆび——小小手指'],
+  ['z9-aptuAX3w', '数字 1-20'],
+  ['ngbBbxIZz3A', '数字 20-1'],
+  ['p8dQVYxVMlw', 'xx は好き'],
+  ['JpIBLUynvv8', '被蜜蜂占了'],
+  ['m-xZhz8yeqw', '你的名字是'],
+  ['DDb7-MSpy14', '粉色,橙色,棕色'],
+  ['4jAmmCEJGqM', 'くつをはこう- 鞋子穿上'],
+  ['Kyl9xeeMbKU', 'あめ あめ あっちいけ - 雨雨快走开'],
+  ['lEsIZrw3zyY', '刷牙'],
+].map(([id, title]) => ({ id, title, url: 'https://www.youtube.com/watch?v=' + id }));
+
+export const levels = ['不熟练', '一般熟练', '熟练'];
+export const defaults = { minutes: 15, repeats: [3, 2, 1] };
+const intervals = [1, 2, 4];
+
+export function latest(records, id) {
+  return records.findLast(record => record.id === id)?.level;
+}
+
+export function repeatTarget(data, id) {
+  return data.settings.repeats[latest(data.history, id) ?? 0];
+}
+
+export function nextSong(data, unavailable = new Set()) {
+  let { index, round } = data.cursor;
+  if (unavailable.size === songs.length) return null;
+
+  // With intervals of at most four rounds, the first playable song
+  // will become due within four complete passes.
+  for (let step = 0; step < songs.length * 4; step++) {
+    index++;
+    if (index === songs.length) {
+      index = 0;
+      round++;
+    }
+    const { id } = songs[index];
+    const lastRound = data.lastRound[id];
+    const interval = intervals[latest(data.history, id) ?? 0];
+    if (!unavailable.has(id) && (lastRound === undefined || round - lastRound >= interval)) {
+      return { index, round, completed: 0 };
+    }
+  }
+  return null;
+}

@@ -18,7 +18,7 @@ export default defineConfig({
             req.url = `/game/index.html${url.search}`;
             return next();
           }
-          for (const game of ['candy', 'tictactoe', 'memory']) {
+          for (const game of ['candy', 'tictactoe', 'memory', 'playlist']) {
             if (url.pathname === `/game/${game}` || url.pathname === `/game/${game}/`) {
               req.url = `/game/${game}/index.html${url.search}`;
               return next();

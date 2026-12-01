@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff8ea">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>日语童谣 · 小小游戏室</title>
+  <link rel="stylesheet" href="/game/playlist/playlist.css">
+</head>
+<body>
+  <main>
+    <header class="bar">
+      <a href="/game">← 小小游戏室</a>
+      <div class="actions"><button id="show-history">反馈记录</button><button id="show-settings">设置</button></div>
+    </header>
+    <h1>日语童谣</h1>
+    <div class="layout">
+      <section class="card listening" aria-labelledby="track">
+        <div class="bar track-header">
+          <div><h2 id="track"></h2><p id="repetition"></p></div>
+          <output id="clock" aria-label="剩余时间"></output>
+        </div>
+        <div class="stage">
+          <div id="player-shell" hidden><div id="player"></div></div>
+          <div id="stage-message" class="stage-message">
+            <div class="note" aria-hidden="true">♫</div>
+            <p id="message" role="status"></p>
+            <div class="actions">
+              <button class="primary" id="start">开始播放</button>
+              <button id="replay" hidden>再听一遍</button>
+              <button id="next" hidden>下一首</button>
+            </div>
+          </div>
+        </div>
+        <div id="feedback" class="feedback" hidden>
+          <strong>这遍唱得怎么样？</strong>
+          <div class="actions">
+            <button data-level="0">不熟练</button>
+            <button data-level="1">一般熟练</button>
+            <button data-level="2">熟练</button>
+            <button id="dismiss-feedback" aria-label="关闭反馈">×</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </section>
+      <aside class="card queue" aria-labelledby="queue-title">
+        <h2 id="queue-title">播放列表 <span id="total"></span></h2>
+        <ol id="songs"></ol>
+      </aside>
+    </div>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <h2 id="settings-title">播放设置</h2>
+      <label>默认播放时长（分钟）<input name="minutes" type="number" min="1" max="180" required></label>
+      <label>未评分或不熟练（遍）<input name="new" type="number" min="1" max="20" required></label>
+      <label>一般熟练（遍）<input name="middle" type="number" min="1" max="20" required></label>
+      <label>熟练（遍）<input name="known" type="number" min="1" max="20" required></label>
+      <div class="actions"><button type="button" data-close="settings">取消</button><button class="primary">保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="history" aria-labelledby="history-title">
+    <h2 id="history-title">反馈记录</h2>
+    <p>按最近一次反馈安排连播遍数和跨轮频率。</p>
+    <ol id="records"></ol>
+    <button data-close="history">关闭</button>
+  </dialog>
+  <dialog id="gate" aria-labelledby="gate-title">
+    <h2 id="gate-title">本次播放时间到了</h2>
+    <form id="answer-form">
+      <label><span id="question"></span><input name="answer" type="text" inputmode="numeric" pattern="[0-9]+" required></label>
+      <p id="answer-error" role="alert"></p>
+      <div class="actions"><button class="primary">验证答案</button></div>
+    </form>
+    <form id="extend-form" hidden>
+      <p>再听多久？</p>
+      <div class="actions">
+        <button type="button" data-minutes="5">5 分钟</button>
+        <button type="button" data-minutes="10">10 分钟</button>
+        <button type="button" data-minutes="15">15 分钟</button>
+      </div>
+      <label>自定义时长（分钟）<input name="custom" type="number" min="1" max="180" required></label>
+      <button class="primary">继续播放</button>
+    </form>
+    <button id="end" type="button">结束本次播放</button>
+  </dialog>
+  <script type="module" src="/game/playlist/player.mjs"></script>
+</body>
+</html>
