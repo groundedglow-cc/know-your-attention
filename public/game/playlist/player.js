@@ -121,10 +121,13 @@ function renderCaptions(currentTime = -1) {
   const lines = captions[song().id];
   if (!lines) {
     ui.captions.hidden = true;
+    ui.fullscreen.hidden = true;
+    ui['fullscreen-caption'].replaceChildren();
     ui.captions.replaceChildren();
     return;
   }
   ui.captions.hidden = false;
+  ui.fullscreen.hidden = false;
   if (ui.captions.childElementCount !== lines.length) {
     ui.captions.replaceChildren(...lines.map(line => {
       const item = document.createElement('div');
@@ -139,11 +142,22 @@ function renderCaptions(currentTime = -1) {
       return item;
     }));
   }
+  let activeIndex = -1;
   [...ui.captions.children].forEach((item, index) => {
     const active = currentTime >= lines[index].start && currentTime < lines[index].end;
+    if (active) activeIndex = index;
     if (active) item.setAttribute('aria-current', 'true');
     else item.removeAttribute('aria-current');
   });
+  const active = lines[activeIndex];
+  ui['fullscreen-caption'].replaceChildren();
+  if (active) {
+    const ja = document.createElement('strong');
+    ja.textContent = active.ja;
+    const en = document.createElement('span');
+    en.textContent = active.en;
+    ui['fullscreen-caption'].append(ja, en);
+  }
 }
 
 function updateClock(now = Date.now()) {
@@ -408,6 +422,20 @@ ui.replay.onclick = () => {
   if (due()) return openGate();
   bonus = true;
   playPass();
+};
+ui.fullscreen.onclick = async () => {
+  const shell = ui['player-shell'];
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      await exit?.call(document);
+    } else {
+      const enter = shell.requestFullscreen || shell.webkitRequestFullscreen;
+      await enter?.call(shell);
+    }
+  } catch {
+    ui.status.textContent = '当前浏览器不支持页面全屏，请使用播放器内的全屏按钮。';
+  }
 };
 
 ui['dismiss-feedback'].onclick = () => {

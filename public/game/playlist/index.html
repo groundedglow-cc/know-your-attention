@@ -22,7 +22,7 @@
           <output id="clock" aria-label="剩余时间"></output>
         </div>
         <div class="stage">
-          <div id="player-shell" hidden><div id="player"></div></div>
+          <div id="player-shell" hidden><div id="player"></div><div id="fullscreen-caption" class="fullscreen-caption" aria-live="polite"></div></div>
           <div id="stage-message" class="stage-message">
             <div class="note" aria-hidden="true">♫</div>
             <p id="message" role="status"></p>
@@ -33,6 +33,7 @@
             </div>
           </div>
         </div>
+        <div class="stage-actions"><button id="fullscreen" type="button" hidden>全屏播放 + 字幕</button></div>
         <section id="captions" class="captions" aria-label="歌词字幕" hidden></section>
         <div id="feedback" class="feedback" hidden>
           <strong>这遍唱得怎么样？</strong>
