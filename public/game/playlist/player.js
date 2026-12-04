@@ -59,19 +59,20 @@ function renderQueue() {
     button.className = 'song-select';
     button.dataset.songIndex = String(index);
     button.textContent = title;
-    // Keep both the semantic click path and a touchend fallback. Some
-    // HarmonyOS WebViews do not synthesize click reliably for buttons inside
-    // a scrollable list after the iframe has been interacted with.
+    // HarmonyOS WebViews sometimes fail to synthesize `click` for buttons in a
+    // scrollable list after the iframe has been interacted with. Use the
+    // lower-level `pointerup` as the primary tap path and keep `click` for
+    // keyboard/mouse fallback; a short window dedupes the follow-up click.
     let activatedAt = 0;
     const activate = event => {
+      if (event.type === 'pointerup' && event.button !== 0) return;
       const now = Date.now();
       if (now - activatedAt < 500) return;
       activatedAt = now;
-      if (event.type === 'touchend') event.preventDefault();
       selectSong(index);
     };
+    button.addEventListener('pointerup', activate);
     button.addEventListener('click', activate);
-    button.addEventListener('touchend', activate, { passive: false });
     row.append(button);
     content = button;
     if (index === data.cursor.index) row.setAttribute('aria-current', 'true');
