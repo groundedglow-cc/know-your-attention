@@ -121,13 +121,15 @@ function renderCaptions(currentTime = -1) {
   const lines = captions[song().id];
   if (!lines) {
     ui.captions.hidden = true;
-    ui.fullscreen.hidden = true;
+    ui.fullscreen.hidden = false;
+    ui.fullscreen.textContent = '全屏播放（暂无字幕）';
     ui['fullscreen-caption'].replaceChildren();
     ui.captions.replaceChildren();
     return;
   }
   ui.captions.hidden = false;
   ui.fullscreen.hidden = false;
+  ui.fullscreen.textContent = '全屏播放 + 字幕';
   if (ui.captions.childElementCount !== lines.length) {
     ui.captions.replaceChildren(...lines.map(line => {
       const item = document.createElement('div');
