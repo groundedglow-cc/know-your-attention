@@ -20,6 +20,10 @@ COPY . .
 ARG VITE_API_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
+# 提交 SHA 由 CI 通过 build-arg 传入，构建期 stamp 进静态页面的版本号。
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
+
 RUN npm run build
 
 # -------------------------

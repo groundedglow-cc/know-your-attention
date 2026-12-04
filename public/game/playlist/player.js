@@ -59,20 +59,6 @@ function renderQueue() {
     button.className = 'song-select';
     button.dataset.songIndex = String(index);
     button.textContent = title;
-    // HarmonyOS WebViews sometimes fail to synthesize `click` for buttons in a
-    // scrollable list after the iframe has been interacted with. Use the
-    // lower-level `pointerup` as the primary tap path and keep `click` for
-    // keyboard/mouse fallback; a short window dedupes the follow-up click.
-    let activatedAt = 0;
-    const activate = event => {
-      if (event.type === 'pointerup' && event.button !== 0) return;
-      const now = Date.now();
-      if (now - activatedAt < 500) return;
-      activatedAt = now;
-      selectSong(index);
-    };
-    button.addEventListener('pointerup', activate);
-    button.addEventListener('click', activate);
     row.append(button);
     content = button;
     if (index === data.cursor.index) row.setAttribute('aria-current', 'true');
@@ -105,6 +91,22 @@ function selectSong(index) {
   bonus = false;
   save();
   playPass();
+}
+
+// Tap handling is delegated to `document` in the capture phase so a single
+// listener survives queue re-renders and keeps working even when a HarmonyOS
+// WebView stops synthesizing `click` on per-button listeners after the YouTube
+// iframe has been interacted with. pointerup + touchend + click cover modern,
+// legacy, and keyboard/mouse paths; a short window dedupes the follow-up click.
+let lastQueueSelection = 0;
+function queueSelection(event) {
+  if (event.type === 'pointerup' && event.button !== 0) return;
+  const button = event.target.closest?.('.song-select');
+  if (!button) return;
+  const now = Date.now();
+  if (now - lastQueueSelection < 500) return;
+  lastQueueSelection = now;
+  selectSong(Number(button.dataset.songIndex));
 }
 
 function renderTrack() {
@@ -529,6 +531,12 @@ ui.end.onclick = () => {
   showStage('下次可以接着听。', { start: '开始播放' });
   updateClock();
 };
+
+for (const type of ['pointerup', 'touchend', 'click']) {
+  document.addEventListener(type, queueSelection, { capture: true, passive: true });
+}
+const buildHash = window.__GIT_HASH__;
+ui.version.textContent = '版本 ' + (buildHash && buildHash !== '__VERSION__' ? buildHash : 'dev');
 
 renderTrack();
 updateClock();
