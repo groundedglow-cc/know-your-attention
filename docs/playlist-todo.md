@@ -9,7 +9,7 @@ The first song is already implemented and should remain the reference example. C
 | # | Video ID | Song | Status |
 |---:|---|---|---|
 | 1 | `lDK6wPj-b8A` | 头、肩、膝、脚 | done |
-| 2 | `r63TEFAHfzE` | おかたづけ（收拾整理） | pending |
+| 2 | `r63TEFAHfzE` | おかたづけ（收拾整理） | done |
 | 3 | `Q9ocYaQs3g4` | こんにちは！（你好） | pending |
 | 4 | `LqxbNVC0S-8` | あおがみえる（看见蓝色了） | pending |
 | 5 | `WiRbpBwxhfc` | あるこう あるこう（走一走） | pending |

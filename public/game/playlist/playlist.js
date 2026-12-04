@@ -28,6 +28,16 @@ export const captions = {
     [54, 'め と みみ と くち と はな', 'Eyes and ears and mouth and nose'],
     [61, 'あたま かた ひざ あし ひざ あし', 'Head, shoulders, knees and toes, knees and toes'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 77, ja, en })),
+  'r63TEFAHfzE': [
+    [12, '片付け 片付け 片付けしましょう', "Clean up, clean up, let's clean up"],
+    [22, '片付け 片付け 片付けよう', "Clean up, clean up, let's clean up"],
+    [36, '片付け 片付け 片付けしましょう', "Clean up, clean up, let's clean up"],
+    [46, '片付け 片付け 片付けよう', "Clean up, clean up, let's clean up"],
+    [57, '片付け 片付け 片付け お片付け', 'Clean up, clean up, clean up, put your things away'],
+    [67, 'おもちゃをしまって 本をしまって 靴をしまって 片付けよう', 'Pick up your toys, pick up your books, pick up your shoes, put your things away'],
+    [76, '片付け 片付け 片付けしましょう', "Clean up, clean up, let's clean up"],
+    [86, '片付け 片付け 片付けよう', "Clean up, clean up, let's clean up"],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 101, ja, en })),
 };
 const intervals = [1, 2, 4];
 
