@@ -1,0 +1,55 @@
+# Playlist lyrics and caption backlog
+
+This is the working order for the Japanese children's-song playlist. Each completed song must have verified Japanese Lyrics plus the YouTube **Show transcript** aligned into timed `ja` + `en` caption entries before it is marked done.
+
+## Current playlist — finish first
+
+The first song is already implemented and should remain the reference example. Complete the remaining 14 songs in this order:
+
+| # | Video ID | Song | Status |
+|---:|---|---|---|
+| 1 | `lDK6wPj-b8A` | 头、肩、膝、脚 | done |
+| 2 | `r63TEFAHfzE` | おかたづけ（收拾整理） | pending |
+| 3 | `Q9ocYaQs3g4` | こんにちは！（你好） | pending |
+| 4 | `LqxbNVC0S-8` | あおがみえる（看见蓝色了） | pending |
+| 5 | `WiRbpBwxhfc` | あるこう あるこう（走一走） | pending |
+| 6 | `vKe6Vtfcyb8` | ちっちゃなゆび（小小手指） | pending |
+| 7 | `z9-aptuAX3w` | 数字 1-20 | pending |
+| 8 | `ngbBbxIZz3A` | 数字 20-1 | pending |
+| 9 | `p8dQVYxVMlw` | xx は好き | pending |
+| 10 | `JpIBLUynvv8` | 被蜜蜂占了 | pending |
+| 11 | `m-xZhz8yeqw` | 你的名字是 | pending |
+| 12 | `DDb7-MSpy14` | 粉色、橙色、棕色 | pending |
+| 13 | `4jAmmCEJGqM` | くつをはこう（鞋子穿上） | pending |
+| 14 | `Kyl9xeeMbKU` | あめ あめ あっちいけ（雨雨快走开） | pending |
+| 15 | `lEsIZrw3zyY` | 刷牙 | pending |
+
+### Completion checklist
+
+- [ ] Lyrics copied from the expanded YouTube description.
+- [ ] All Show transcript segments captured, including segments after scrolling.
+- [ ] Japanese and English lines aligned by meaning, repetition, and time (not assumed index matching).
+- [ ] Caption data added to the playlist and validated (`start < end`, ordered, non-empty text).
+- [ ] Manual uncertainties documented before commit.
+
+## Expansion list — start only after the current playlist is complete
+
+| 顺序 | 歌曲 | 中文意思 | 学习内容与难度依据 |
+|---:|---|---|---|
+| 1 | いない いない ばあ | 躲猫猫 | 反复唱“躲猫猫、找到啦”，词汇最少，适合亲子互动。 |
+| 2 | セブンステップ | 七步歌 | 1–7 的顺数和倒数，句型负担很少，作为 1–20 数字歌的入门。 |
+| 3 | ようびのうた | 星期歌 | 七个星期名称固定顺序反复唱，主要练词汇记忆。 |
+| 4 | おなかすいた？ | 肚子饿了吗？ | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
+| 5 | グーチョキパー #1 | 石头剪刀布 #1 | 手势、左右手和物品名称，动作帮助理解和记忆。 |
+| 6 | おきがえのうた | 换衣服之歌 | 衣物名称与穿戴动作，句式重复，适合换衣服时练习。 |
+| 7 | あさのしたくのうた | 早晨准备之歌 | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
+| 8 | ひらいてとじて | 张开、合上 | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
+| 9 | バスのタイヤ | 巴士的轮子 | 车轮、车门、雨刷和乘客等词汇；段落较多但重复句多。 |
+| 10 | おふろのうた | 洗澡歌 | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
+| 11 | うれしいときは | 开心的时候 | 情绪词搭配动作，学习“……的时候，就……”的表达。 |
+| 12 | 10ぴきのきょうりゅう | 十只小恐龙 | 从数字进阶到「匹」的读音，还包含较长的恐龙名称。 |
+| 13 | ５わのアヒル | 五只小鸭 | 倒数、量词「羽」与外出、返回的故事，需要跟随情节理解。 |
+| 14 | できます！ | 我会！ | 多种动物和动作，反复切换“会／不会”，包含可能表达。 |
+| 15 | ５ひきのチビザル | 五只小猴子 | 数量递减与完整故事，涉及掉下来、看医生、被责备等表达，综合难度最高。 |
+
+For expansion entries, add the YouTube link/video ID before extraction begins, then use the same checklist and caption schema.
