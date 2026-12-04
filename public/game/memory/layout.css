@@ -27,3 +27,14 @@
   #home .series-card small, #home .series-number { font-size: .56rem; }
   #home .home-content { padding-top: 40px; }
 }
+
+/* Final visual overrides for the light, minimal series cards. */
+.series-card { border:1px solid #e4ebe7; border-radius:14px; background:#fff; box-shadow:0 2px 8px rgba(42,65,57,.07); color:#293b36; }
+.series-card:hover { border-color:#c8d8d1; box-shadow:0 4px 12px rgba(42,65,57,.11); transform:translateY(-2px); }
+.series-card:active { transform:translateY(0); }
+.series-card:focus-visible { outline:3px solid #e7aa69; }
+.series-card img { border-radius:9px; background:#f5f8f6; }
+.series-card small { color:#71807b; }
+.series-number { color:#84958e; }
+.difficulty-tabs button[aria-pressed="true"] { background:#eef6f1; border-color:#9fc7b3; color:#2e604b; }
+#home .series-card { border:1px solid #e4ebe7; box-shadow:0 1px 5px rgba(42,65,57,.06); }

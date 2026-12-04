@@ -47,7 +47,8 @@ p { margin: 4px 0; color: var(--muted); }
 .queue ol, #records { padding-left: 1.5rem; margin: 12px 0 0; max-height: 520px; overflow: auto; }
 .queue li { padding: 7px 9px; margin: 2px 0; border-radius: 8px; }
 .queue li[aria-current] { background: #e2f1e8; font-weight: 700; }
-.song-select { min-height: 0; padding: 2px 0; border: 0; border-radius: 3px; background: transparent; text-align: left; color: var(--green); }
+.queue li:has(.song-select) { padding: 0; }
+.song-select { display: block; width: 100%; min-height: 44px; padding: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--green); }
 .song-select:hover { text-decoration: underline; }
 dialog input[type="checkbox"] { width: auto; accent-color: var(--green); }
 small { color: var(--muted); display: block; }

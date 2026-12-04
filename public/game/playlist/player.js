@@ -22,6 +22,7 @@ data.settings = { ...defaults, ...data.settings };
 let phase = 'idle';
 let player;
 let playerReady = false;
+let playRequest = 0;
 let apiPromise;
 let deadline = 0;
 let pendingMinutes = data.settings.minutes;
@@ -30,6 +31,7 @@ let loadTimeout = 0;
 let hasStartedPass = false;
 let bonus = false;
 let feedbackClosed = false;
+let html5RecoveryAttempts = 0;
 let questionAnswer;
 let verified = false;
 const unavailable = new Set();
@@ -51,6 +53,7 @@ function renderQueue() {
   ui.songs.replaceChildren(...songs.map(({ id, title }, index) => {
     const row = document.createElement('li');
     const rating = latest(data.history, id);
+    let content = row;
     if (data.settings.allowSelection) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -58,6 +61,7 @@ function renderQueue() {
       button.textContent = title;
       button.onclick = () => selectSong(index);
       row.append(button);
+      content = button;
     } else {
       row.textContent = title;
     }
@@ -72,7 +76,7 @@ function renderQueue() {
         return span;
       };
       detail.append(label('最近', rating), ' · ', label('最佳', best));
-      row.append(detail);
+      content.append(detail);
     }
     return row;
   }));
@@ -86,6 +90,7 @@ function selectSong(index) {
     unavailable.clear();
   }
   unavailable.delete(songs[index].id);
+  html5RecoveryAttempts = 0;
   data.cursor = { index, round: data.cursor.round, completed: 0 };
   bonus = false;
   save();
@@ -151,6 +156,7 @@ function loadApi() {
 
 async function playPass() {
   if (due()) return openGate();
+  const request = ++playRequest;
   phase = 'loading';
   hasStartedPass = false;
   feedbackClosed = false;
@@ -161,14 +167,14 @@ async function playPass() {
   ui['player-shell'].hidden = false;
   try {
     await loadApi();
-    if (phase !== 'loading') return;
+    if (request !== playRequest || phase !== 'loading') return;
     if (due()) return openGate();
     clearTimeout(loadTimeout);
     loadTimeout = setTimeout(() => {
       if (phase === 'loading') handleError('加载超时，请重试或跳到下一首。');
     }, 18000);
     if (player) {
-      player.loadVideoById(song().id);
+      if (playerReady) player.loadVideoById(song().id);
       return;
     }
     player = new window.YT.Player('player', {
@@ -177,7 +183,7 @@ async function playPass() {
       events: {
         onReady: ({ target }) => {
           playerReady = true;
-          if (phase === 'loading' && !due()) target.playVideo();
+          if (phase === 'loading' && !due()) target.loadVideoById(song().id);
         },
         onStateChange: playerState,
         onAutoplayBlocked: () => {
@@ -186,11 +192,45 @@ async function playPass() {
           phase = 'blocked';
           ui.status.textContent = '请点击视频上的播放按钮继续。';
         },
-        onError: ({ data: code }) => handleError(`这首暂时无法嵌入播放（${code}）。`, true),
+        onError: ({ data: code }) => {
+          if (Number(code) === 5) return handleHtml5Error();
+          handleError(`这首暂时无法嵌入播放（${code}）。`, true);
+        },
       },
     });
   } catch {
+    if (request !== playRequest || phase !== 'loading') return;
     handleError('YouTube 播放器加载失败，请检查网络后重试。');
+  }
+}
+
+function resetPlayer() {
+  clearTimeout(loadTimeout);
+  const oldPlayer = player;
+  player = undefined;
+  playerReady = false;
+  try { oldPlayer?.destroy?.(); } catch {}
+  const mount = document.createElement('div');
+  mount.id = 'player';
+  ui['player-shell'].replaceChildren(mount);
+}
+
+function handleHtml5Error() {
+  if (!['loading', 'playing', 'blocked'].includes(phase)) return;
+  html5RecoveryAttempts++;
+  resetPlayer();
+  phase = 'error';
+  hasStartedPass = false;
+  // HarmonyOS browsers occasionally leave the YouTube HTML5 iframe in a bad
+  // state after several tracks. Rebuilding it is more reliable than reusing it.
+  const retryAutomatically = html5RecoveryAttempts <= 2;
+  showStage(retryAutomatically ? '播放器正在重新连接…' : '播放器连接中断，请点击重试。', {
+    start: retryAutomatically ? '' : '重试',
+  });
+  if (retryAutomatically) {
+    setTimeout(() => {
+      if (phase === 'error') playPass();
+    }, 500);
   }
 }
 
@@ -200,13 +240,7 @@ function handleError(message, canSkip = false) {
   phase = 'error';
   player?.stopVideo?.();
   // An iframe that never reported readiness cannot accept another load command.
-  if (player && !playerReady) {
-    player.destroy?.();
-    player = undefined;
-    const mount = document.createElement('div');
-    mount.id = 'player';
-    ui['player-shell'].replaceChildren(mount);
-  }
+  if (player && !playerReady) resetPlayer();
   if (canSkip) unavailable.add(song().id);
   showStage(message, { start: '重试', next: canSkip });
   if (due()) openGate();
@@ -222,6 +256,7 @@ function playerState({ data: state, target }) {
     clearTimeout(loadTimeout);
     if (!deadline) deadline = Date.now() + pendingMinutes * 60000;
     phase = 'playing';
+    html5RecoveryAttempts = 0;
     hasStartedPass = true;
     ui.status.textContent = storageError ? '浏览器暂时无法保存设置和反馈。' : '';
     updateClock();
