@@ -42,8 +42,8 @@ p { margin: 4px 0; color: var(--muted); }
 .stage-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
 .stage-actions button { min-height: 36px; padding: 5px 10px; font-size: .86rem; }
 .fullscreen-caption { display: none; }
-.player-shell:fullscreen, .player-shell:-webkit-full-screen { width: 100vw; height: 100vh; background: #172822; }
-.player-shell:fullscreen .fullscreen-caption, .player-shell:-webkit-full-screen .fullscreen-caption { display: grid; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; justify-items: center; gap: 2px; padding: 18px 18px 24px; color: white; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.78)); pointer-events: none; }
+.player-shell:fullscreen, .player-shell:-webkit-full-screen, #player-shell:fullscreen, #player-shell:-webkit-full-screen { width: 100vw; height: 100vh; background: #172822; position: relative; }
+#player-shell:fullscreen .fullscreen-caption, #player-shell:-webkit-full-screen .fullscreen-caption { display: grid; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; justify-items: center; gap: 2px; padding: 18px 18px 24px; color: white; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.78)); pointer-events: none; }
 .fullscreen-caption strong, .fullscreen-caption span { background: rgba(126, 76, 185, .92); border-radius: 6px; padding: 2px 10px; }
 .fullscreen-caption strong { font-size: clamp(1.1rem, 3vw, 1.8rem); text-shadow: 0 1px 3px #000; }
 .fullscreen-caption span { font-size: clamp(.9rem, 2vw, 1.2rem); opacity: .92; text-shadow: 0 1px 3px #000; }
