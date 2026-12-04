@@ -17,7 +17,7 @@ export const songs = [
 ].map(([id, title]) => ({ id, title, url: 'https://www.youtube.com/watch?v=' + id }));
 
 export const levels = ['不熟练', '一般熟练', '熟练'];
-export const defaults = { minutes: 15, repeats: [3, 2, 1], allowSelection: true };
+export const defaults = { minutes: 15, repeats: [3, 2, 1] };
 export const captions = {
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],

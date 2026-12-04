@@ -54,17 +54,26 @@ function renderQueue() {
     const row = document.createElement('li');
     const rating = latest(data.history, id);
     let content = row;
-    if (data.settings.allowSelection) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'song-select';
-      button.textContent = title;
-      button.onclick = () => selectSong(index);
-      row.append(button);
-      content = button;
-    } else {
-      row.textContent = title;
-    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'song-select';
+    button.dataset.songIndex = String(index);
+    button.textContent = title;
+    // Keep both the semantic click path and a touchend fallback. Some
+    // HarmonyOS WebViews do not synthesize click reliably for buttons inside
+    // a scrollable list after the iframe has been interacted with.
+    let activatedAt = 0;
+    const activate = event => {
+      const now = Date.now();
+      if (now - activatedAt < 500) return;
+      activatedAt = now;
+      if (event.type === 'touchend') event.preventDefault();
+      selectSong(index);
+    };
+    button.addEventListener('click', activate);
+    button.addEventListener('touchend', activate, { passive: false });
+    row.append(button);
+    content = button;
     if (index === data.cursor.index) row.setAttribute('aria-current', 'true');
     if (rating !== undefined) {
       const detail = document.createElement('small');
@@ -83,7 +92,7 @@ function renderQueue() {
 }
 
 function selectSong(index) {
-  if (!data.settings.allowSelection || phase === 'gate') return;
+  if (phase === 'gate') return;
   if (due()) return openGate();
   if (phase === 'idle') {
     pendingMinutes = data.settings.minutes;
@@ -460,13 +469,12 @@ ui['show-settings'].onclick = () => {
   for (const [name, value] of Object.entries({ minutes, new: repeats[0], middle: repeats[1], known: repeats[2] })) {
     fields.namedItem(name).value = value;
   }
-  fields.namedItem('allowSelection').checked = data.settings.allowSelection;
   ui.settings.showModal();
 };
 ui['settings-form'].onsubmit = event => {
   event.preventDefault();
   const values = new FormData(event.currentTarget);
-  data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))), allowSelection: values.has('allowSelection') };
+  data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))) };
   if (phase === 'idle') pendingMinutes = data.settings.minutes;
   save();
   renderTrack();

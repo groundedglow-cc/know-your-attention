@@ -6,9 +6,10 @@ import * as playlist from '../public/game/playlist/playlist.js';
 
 test('selection while the iframe initializes plays the latest song once ready', async () => {
   const element = () => ({
-    children: [], hidden: false,
+    children: [], hidden: false, dataset: {},
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
+    addEventListener(type, handler) { this.listeners ??= {}; (this.listeners[type] ??= []).push(handler); },
     setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; },
   });
   const html = readFileSync(new URL('../public/game/playlist/index.html', import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ test('selection while the iframe initializes plays the latest song once ready', 
   });
   const source = readFileSync(new URL('../public/game/playlist/player.js', import.meta.url), 'utf8');
   vm.runInContext(source.replace(/^import .*;\n/, ''), context);
-  const clickSong = index => nodes.songs.children[index].children[0].onclick();
+  const clickSong = index => nodes.songs.children[index].children[0].listeners.click[0]({ type: 'click' });
   clickSong(1);
   await Promise.resolve();
   clickSong(2);
@@ -51,8 +52,8 @@ test('selection while the iframe initializes plays the latest song once ready', 
   assert.equal(nodes.track.textContent, playlist.songs[4].title);
   vm.runInContext('data.history.push({ id: songs[4].id, level: 1 }); renderQueue();', context);
   assert.equal(nodes.songs.children[4].children[0].children.length, 1, 'rating is inside the clickable button');
-  vm.runInContext('data.settings.allowSelection = false; renderQueue(); selectSong(5);', context);
+  vm.runInContext('renderQueue(); selectSong(5);', context);
   await Promise.resolve();
-  assert.equal(nodes.songs.children[4].textContent, playlist.songs[4].title);
-  assert.equal(loaded.length, 2, 'selection remains disabled when the setting is off');
+  assert.equal(nodes.songs.children[4].children[0].textContent, playlist.songs[4].title);
+  assert.equal(loaded.length, 3, 'selection remains available without a setting toggle');
 });

@@ -63,7 +63,7 @@ p { margin: 4px 0; color: var(--muted); }
 .queue li { padding: 7px 9px; margin: 2px 0; border-radius: 8px; }
 .queue li[aria-current] { background: #e2f1e8; font-weight: 700; }
 .queue li:has(.song-select) { padding: 0; }
-.song-select { display: block; width: 100%; min-height: 44px; padding: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--green); }
+.song-select { display: block; width: 100%; min-height: 44px; padding: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--green); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(40, 100, 85, .16); }
 .song-select:hover { text-decoration: underline; }
 dialog input[type="checkbox"] { width: auto; accent-color: var(--green); }
 small { color: var(--muted); display: block; }
