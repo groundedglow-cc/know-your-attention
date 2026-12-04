@@ -18,6 +18,17 @@ export const songs = [
 
 export const levels = ['不熟练', '一般熟练', '熟练'];
 export const defaults = { minutes: 15, repeats: [3, 2, 1], allowSelection: true };
+export const captions = {
+  'lDK6wPj-b8A': [
+    [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
+    [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
+    [26, 'め みみ くち はな', 'Eyes, ears, mouth and nose'],
+    [34, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
+    [48, 'あたま かた ひざ あし ひざ あし', 'Head, shoulders, knees and toes, knees and toes'],
+    [54, 'め と みみ と くち と はな', 'Eyes and ears and mouth and nose'],
+    [61, 'あたま かた ひざ あし ひざ あし', 'Head, shoulders, knees and toes, knees and toes'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 77, ja, en })),
+};
 const intervals = [1, 2, 4];
 
 export function latest(records, id) {

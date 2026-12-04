@@ -9,7 +9,7 @@ test('selection while the iframe initializes plays the latest song once ready', 
     children: [], hidden: false,
     append(...children) { this.children.push(...children); },
     replaceChildren(...children) { this.children = children; },
-    setAttribute() {}, querySelectorAll() { return []; },
+    setAttribute() {}, removeAttribute() {}, querySelectorAll() { return []; },
   });
   const html = readFileSync(new URL('../public/game/playlist/index.html', import.meta.url), 'utf8');
   const nodes = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, { ...element(), id }]));

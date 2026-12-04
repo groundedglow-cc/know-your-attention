@@ -1,4 +1,4 @@
-import { songs, levels, defaults, latest, repeatTarget, nextSong } from './playlist.js';
+import { songs, levels, defaults, latest, repeatTarget, nextSong, captions } from './playlist.js';
 
 const key = 'know-your-attention.playlist.v1';
 const byId = id => document.getElementById(id);
@@ -103,6 +103,7 @@ function renderTrack() {
   const current = Math.min(data.cursor.completed + 1, target);
   ui.repetition.textContent = bonus ? '加播一遍' : `第 ${current} 遍 / 共 ${target} 遍`;
   renderQueue();
+  renderCaptions();
 }
 
 function showStage(message, { start = '', next = false, replay = false } = {}) {
@@ -114,6 +115,35 @@ function showStage(message, { start = '', next = false, replay = false } = {}) {
   ui.start.textContent = start;
   ui.next.hidden = !next;
   ui.replay.hidden = !replay;
+}
+
+function renderCaptions(currentTime = -1) {
+  const lines = captions[song().id];
+  if (!lines) {
+    ui.captions.hidden = true;
+    ui.captions.replaceChildren();
+    return;
+  }
+  ui.captions.hidden = false;
+  if (ui.captions.childElementCount !== lines.length) {
+    ui.captions.replaceChildren(...lines.map(line => {
+      const item = document.createElement('div');
+      item.className = 'caption-line';
+      const time = document.createElement('time');
+      time.textContent = `${Math.floor(line.start / 60)}:${String(line.start % 60).padStart(2, '0')}`;
+      const ja = document.createElement('strong');
+      ja.textContent = line.ja;
+      const en = document.createElement('span');
+      en.textContent = line.en;
+      item.append(time, ja, en);
+      return item;
+    }));
+  }
+  [...ui.captions.children].forEach((item, index) => {
+    const active = currentTime >= lines[index].start && currentTime < lines[index].end;
+    if (active) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
+  });
 }
 
 function updateClock(now = Date.now()) {
@@ -359,6 +389,7 @@ function tick() {
     ui.feedback.hidden = !showFeedback;
     if (showFeedback) leaveVideoFullscreen();
   }
+  if (phase === 'playing' && player?.getPlayerState() === 1) renderCaptions(player.getCurrentTime());
 }
 
 ui.start.onclick = () => {

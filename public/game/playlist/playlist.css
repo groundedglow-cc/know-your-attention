@@ -39,6 +39,13 @@ p { margin: 4px 0; color: var(--muted); }
     radial-gradient(circle at 12% 110%, #f9dbb5 0 22%, transparent 22%), #e2f1e8;
 }
 .stage-message .actions { justify-content: center; }
+.captions { margin-top: 12px; border: 1px solid var(--edge); border-radius: 14px; background: #fff; padding: 5px 8px; max-height: 245px; overflow: auto; }
+.caption-line { display: grid; grid-template-columns: 3.1em minmax(0, 1fr); gap: 2px 9px; padding: 8px 9px; border-radius: 9px; color: var(--muted); }
+.caption-line time { grid-row: span 2; color: #8b9b94; font-size: .8rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.caption-line strong { color: var(--ink); font-size: 1rem; font-weight: 750; }
+.caption-line span { font-size: .88rem; }
+.caption-line[aria-current] { background: #eaf5ef; }
+.caption-line[aria-current] strong { color: var(--green); }
 .note { color: var(--green); font-size: 3.5rem; line-height: 1; }
 .feedback { margin-top: 12px; background: #fff0da; border: 1px solid #ecd1a8; padding: 10px 14px; border-radius: 14px; }
 .feedback .actions { margin-top: 7px; }
