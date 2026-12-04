@@ -44,6 +44,7 @@ p { margin: 4px 0; color: var(--muted); }
 .fullscreen-caption { display: none; }
 .player-shell:fullscreen, .player-shell:-webkit-full-screen { width: 100vw; height: 100vh; background: #172822; }
 .player-shell:fullscreen .fullscreen-caption, .player-shell:-webkit-full-screen .fullscreen-caption { display: grid; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; justify-items: center; gap: 2px; padding: 18px 18px 24px; color: white; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.78)); pointer-events: none; }
+.fullscreen-caption strong, .fullscreen-caption span { background: rgba(126, 76, 185, .92); border-radius: 6px; padding: 2px 10px; }
 .fullscreen-caption strong { font-size: clamp(1.1rem, 3vw, 1.8rem); text-shadow: 0 1px 3px #000; }
 .fullscreen-caption span { font-size: clamp(.9rem, 2vw, 1.2rem); opacity: .92; text-shadow: 0 1px 3px #000; }
 .captions { margin-top: 12px; border: 1px solid var(--edge); border-radius: 14px; background: #fff; padding: 5px 8px; max-height: 245px; overflow: auto; }
@@ -51,8 +52,8 @@ p { margin: 4px 0; color: var(--muted); }
 .caption-line time { grid-row: span 2; color: #8b9b94; font-size: .8rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .caption-line strong { color: var(--ink); font-size: 1rem; font-weight: 750; }
 .caption-line span { font-size: .88rem; }
-.caption-line[aria-current] { background: #eaf5ef; }
-.caption-line[aria-current] strong { color: var(--green); }
+.caption-line[aria-current] { background: #f1e8fb; border-left: 4px solid #7e4cb9; }
+.caption-line[aria-current] strong { color: #6b3aa2; }
 .note { color: var(--green); font-size: 3.5rem; line-height: 1; }
 .feedback { margin-top: 12px; background: #fff0da; border: 1px solid #ecd1a8; padding: 10px 14px; border-radius: 14px; }
 .feedback .actions { margin-top: 7px; }
