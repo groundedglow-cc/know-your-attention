@@ -44,6 +44,18 @@ export const captions = {
     [63, 'いない いない ばあ いない いない ばあ いない いない ばあ', 'Peek-a-boo, peek-a-boo, peek-a-boo'],
     [72, 'いない いない ばあ いない いない ばあ みいつけた', 'Peek-a-boo, peek-a-boo, I see you'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 92, ja, en })),
+  'ZDCivKXPVLw': [
+    [14, '一 二 三 四 五 六 七', 'One two three four five six seven'],
+    [22, '一 二 三 一 二 三 一 二 三 四 五 六 七', 'One two three. One two three. One two three four five six seven'],
+    [39, '一 二 三 四 五 六 七 一 二 三 四 五 六 七', 'One two three four five six seven. One two three four five six seven'],
+    [47, '一 二 三 一 二 三 一 二 三 四 五 六 七', 'One two three. One two three. One two three four five six seven'],
+    [54, '一 二 三 一 二 三 一 二 三 四 五 六 七', 'One two three. One two three. One two three four five six seven'],
+    [71, '七 六 五 四 三 二 一 七 六 五 四 三 二 一', 'Seven six five four three two one. Seven six five four three two one'],
+    [79, '七 六 五 七 六 五 七 六 五 四 三 二 一', 'Seven six five. Seven six five. Seven six five four three two one'],
+    [96, '七 六 五 四 三 二 一 七 六 五 四 三 二 一', 'Seven six five four three two one. Seven six five four three two one'],
+    [104, '七 六 五 七 六 五 七 六 五 四 三 二 一', 'Seven six five. Seven six five. Seven six five four three two one'],
+    [111, '七 六 五 七 六 五 七 六 五 四 三 二 一', 'Seven six five. Seven six five. Seven six five four three two one'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 127, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
