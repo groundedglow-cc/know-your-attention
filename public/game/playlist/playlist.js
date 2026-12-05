@@ -144,6 +144,32 @@ export const captions = {
     [96, 'ハチの巣みつけた ハチはどこ？ 見付からないようにかくれんぼ', 'Here is the beehive. But where are all the bees? Hiding away where nobody sees.'],
     [105, 'ハチの巣からこんにちは １ ２ ３ ４ ５', 'Here they come flying out of their hive. One, two, three, four, five!'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 125, ja, en })),
+  'm-xZhz8yeqw': [
+    [12, 'こんにちは お名前は？', "Hello, hello. What's your name?"],
+    [21, 'ぼくはヌードル わたしはブロッサム はじめまして', 'My name is Noodle. My name is Blossom. Nice to meet you.'],
+    [34, 'こんにちは お名前は？', "Hello, hello. What's your name?"],
+    [42, 'チーズィー ブロッコリー', 'My name is Cheesy. My name is Broccoli.'],
+    [54, 'はじめまして こんにちは お名前は？', "Nice to meet you. Hello, hello. What's your name?"],
+    [68, 'ジェリー カーネル はじめまして', 'My name is Jelly. My name is Kernel. Nice to meet you.'],
+    [82, 'よろしくね', "Let's be friends!"],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 95, ja, en })),
+  'DDb7-MSpy14': [
+    [14, 'ピンク！', 'Pink!'],
+    [16, 'ピンクが見える', 'I see pink. Pink!'],
+    [21, 'ピンク ピンク ピンクが見える ピンク色の物を探そう！', "I see pink. Pink! Pink! I see pink. Let's find something pink!"],
+    [49, 'オレンジ！', 'Orange!'],
+    [52, 'オレンジが見える', 'I see orange. Orange!'],
+    [56, 'オレンジ オレンジ オレンジが見える オレンジ色の物を探そう！', "I see orange. Orange! Orange! I see orange. Let's find something orange!"],
+    [85, '茶色！', 'Brown!'],
+    [87, '茶色が見える', 'I see brown. Brown!'],
+    [92, '茶色 茶色 茶色が見える 茶色の物を探そう！', "I see brown. Brown! Brown! I see brown. Let's find something brown!"],
+    [121, '緑！', 'Green!'],
+    [123, '緑が見える', 'I see green. Green!'],
+    [127, '緑 緑 緑が見える', 'I see green. Green! Green! I see green.'],
+    [134, '緑色の物を探そう！', "Let's find something green!"],
+    [156, 'ピンク オレンジ 茶色 緑', 'Pink, orange, brown, green.'],
+    [165, 'いろんな色が見える', 'I see many colors.'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 178, ja, en })),
 };
 const intervals = [1, 2, 4];
 
