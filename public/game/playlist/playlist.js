@@ -56,6 +56,12 @@ export const captions = {
     [104, '七 六 五 七 六 五 七 六 五 四 三 二 一', 'Seven six five. Seven six five. Seven six five four three two one'],
     [111, '七 六 五 七 六 五 七 六 五 四 三 二 一', 'Seven six five. Seven six five. Seven six five four three two one'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 127, ja, en })),
+  '1-Ae5Deniqc': [
+    [11, '日曜日 月曜日 火曜日 水曜日 木曜日 金曜日 土曜日', 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'],
+    [26, '日曜日 月曜日 火曜日 水曜日 木曜日 金曜日 土曜日', 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'],
+    [41, '日曜日 月曜日 火曜日 水曜日 木曜日 金曜日 土曜日', 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'],
+    [56, '日曜日 月曜日 火曜日 水曜日 木曜日 金曜日 土曜日', 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 34, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
