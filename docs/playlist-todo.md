@@ -12,10 +12,10 @@ The first song is already implemented and should remain the reference example. C
 | 2 | `r63TEFAHfzE` | おかたづけ（收拾整理） | done |
 | 3 | `Q9ocYaQs3g4` | こんにちは！（你好） | done |
 | 4 | `LqxbNVC0S-8` | あおがみえる（看见蓝色了） | done |
-| 5 | `WiRbpBwxhfc` | あるこう あるこう（走一走） | pending |
-| 6 | `vKe6Vtfcyb8` | ちっちゃなゆび（小小手指） | pending |
-| 7 | `z9-aptuAX3w` | 数字 1-20 | pending |
-| 8 | `ngbBbxIZz3A` | 数字 20-1 | pending |
+| 5 | `WiRbpBwxhfc` | あるこう あるこう（走一走） | done |
+| 6 | `vKe6Vtfcyb8` | ちっちゃなゆび（小小手指） | done |
+| 7 | `z9-aptuAX3w` | 数字 1-20 | done |
+| 8 | `ngbBbxIZz3A` | 数字 20-1 | done |
 | 9 | `p8dQVYxVMlw` | xx は好き | pending |
 | 10 | `JpIBLUynvv8` | 被蜜蜂占了 | pending |
 | 11 | `m-xZhz8yeqw` | 你的名字是 | pending |
