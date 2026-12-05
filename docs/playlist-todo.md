@@ -20,9 +20,9 @@ The first song is already implemented and should remain the reference example. C
 | 10 | `JpIBLUynvv8` | 被蜜蜂占了 | done |
 | 11 | `m-xZhz8yeqw` | 你的名字是 | done |
 | 12 | `DDb7-MSpy14` | 粉色、橙色、棕色 | done |
-| 13 | `4jAmmCEJGqM` | くつをはこう（鞋子穿上） | pending |
-| 14 | `Kyl9xeeMbKU` | あめ あめ あっちいけ（雨雨快走开） | pending |
-| 15 | `lEsIZrw3zyY` | 刷牙 | pending |
+| 13 | `4jAmmCEJGqM` | くつをはこう（鞋子穿上） | done |
+| 14 | `Kyl9xeeMbKU` | あめ あめ あっちいけ（雨雨快走开） | done |
+| 15 | `lEsIZrw3zyY` | 刷牙 | done |
 
 ### Completion checklist
 
