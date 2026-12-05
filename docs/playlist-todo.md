@@ -39,7 +39,7 @@ The first song is already implemented and should remain the reference example. C
 | 1 | いない いない ばあ | 躲猫猫 | [视频](https://www.youtube.com/watch?v=MWbqDo34rSs) | done | 反复唱“躲猫猫、找到啦”，词汇最少，适合亲子互动。 |
 | 2 | セブンステップ | 七步歌 | [视频](https://www.youtube.com/watch?v=ZDCivKXPVLw) | done | 1–7 的顺数和倒数，句型负担很少，作为 1–20 数字歌的入门。 |
 | 3 | ようびのうた | 星期歌 | [视频](https://www.youtube.com/watch?v=1-Ae5Deniqc) | done | 七个星期名称固定顺序反复唱，主要练词汇记忆。 |
-| 4 | おなかすいた？ | 肚子饿了吗？ | [视频](https://www.youtube.com/watch?v=FAcL1CGivx0) | pending | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
+| 4 | おなかすいた？ | 肚子饿了吗？ | [视频](https://www.youtube.com/watch?v=FAcL1CGivx0) | done | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
 | 5 | グーチョキパー #1 | 石头剪刀布 #1 | [视频](https://www.youtube.com/watch?v=FIfqUIwbP4A) | pending | 手势、左右手和物品名称，动作帮助理解和记忆。 |
 | 6 | おきがえのうた | 换衣服之歌 | [视频](https://www.youtube.com/watch?v=wmezzTII8F0) | pending | 衣物名称与穿戴动作，句式重复，适合换衣服时练习。 |
 | 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | pending | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
