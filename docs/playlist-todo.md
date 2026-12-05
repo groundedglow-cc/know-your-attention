@@ -16,8 +16,8 @@ The first song is already implemented and should remain the reference example. C
 | 6 | `vKe6Vtfcyb8` | ちっちゃなゆび（小小手指） | done |
 | 7 | `z9-aptuAX3w` | 数字 1-20 | done |
 | 8 | `ngbBbxIZz3A` | 数字 20-1 | done |
-| 9 | `p8dQVYxVMlw` | xx は好き | pending |
-| 10 | `JpIBLUynvv8` | 被蜜蜂占了 | pending |
+| 9 | `p8dQVYxVMlw` | xx は好き | done |
+| 10 | `JpIBLUynvv8` | 被蜜蜂占了 | done |
 | 11 | `m-xZhz8yeqw` | 你的名字是 | pending |
 | 12 | `DDb7-MSpy14` | 粉色、橙色、棕色 | pending |
 | 13 | `4jAmmCEJGqM` | くつをはこう（鞋子穿上） | pending |
