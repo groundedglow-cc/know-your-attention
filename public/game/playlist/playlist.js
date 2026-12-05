@@ -75,6 +75,16 @@ export const captions = {
     [103, 'ん～ スイカ もぐもぐもぐもぐ もぐもぐ 美味しいな', 'Mmm...watermelon! Yum, yum, yum, yum, yum, yum, yum, yum, yum!'],
     [112, 'ごちそうさま！', "I'm full!"],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 119, ja, en })),
+  'FIfqUIwbP4A': [
+    [13, 'グーチョキパーで グーチョキパーで なにつくろう なにつくろう', 'Rock, scissors, paper. Rock, scissors, paper. What can you make? What can you make?'],
+    [20, '右手はパーで 左手もパーで チョウチョウ', 'Right hand paper! Left hand paper! It\'s a butterfly!'],
+    [34, 'グーチョキパーで グーチョキパーで なにつくろう なにつくろう', 'Rock, scissors, paper. Rock, scissors, paper. What can you make? What can you make?'],
+    [43, '右手はグーで 左手はチョキで カタツムリ', 'Right hand rock! Left hand scissors! It\'s a snail!'],
+    [56, 'グーチョキパーで グーチョキパーで なにつくろう なにつくろう', 'Rock, scissors, paper. Rock, scissors, paper. What can you make? What can you make?'],
+    [64, '右手はチョキで 左手もチョキで カニさん', 'Right hand scissors! Left hand scissors! It\'s a crab!'],
+    [78, 'グーチョキパーで グーチョキパーで なにつくろう なにつくろう', 'Rock, scissors, paper. Rock, scissors, paper. What can you make? What can you make?'],
+    [86, '右手はパーで 左手もパーで うわー ライオンだ', 'Right hand paper! Left hand paper! Oh no! It\'s a lion!'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 99, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],

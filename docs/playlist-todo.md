@@ -40,7 +40,7 @@ The first song is already implemented and should remain the reference example. C
 | 2 | セブンステップ | 七步歌 | [视频](https://www.youtube.com/watch?v=ZDCivKXPVLw) | done | 1–7 的顺数和倒数，句型负担很少，作为 1–20 数字歌的入门。 |
 | 3 | ようびのうた | 星期歌 | [视频](https://www.youtube.com/watch?v=1-Ae5Deniqc) | done | 七个星期名称固定顺序反复唱，主要练词汇记忆。 |
 | 4 | おなかすいた？ | 肚子饿了吗？ | [视频](https://www.youtube.com/watch?v=FAcL1CGivx0) | done | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
-| 5 | グーチョキパー #1 | 石头剪刀布 #1 | [视频](https://www.youtube.com/watch?v=FIfqUIwbP4A) | pending | 手势、左右手和物品名称，动作帮助理解和记忆。 |
+| 5 | グーチョキパー #1 | 石头剪刀布 #1 | [视频](https://www.youtube.com/watch?v=FIfqUIwbP4A) | done | 手势、左右手和物品名称，动作帮助理解和记忆。 |
 | 6 | おきがえのうた | 换衣服之歌 | [视频](https://www.youtube.com/watch?v=wmezzTII8F0) | pending | 衣物名称与穿戴动作，句式重复，适合换衣服时练习。 |
 | 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | pending | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
 | 8 | ひらいてとじて | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | pending | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
