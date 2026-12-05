@@ -14,11 +14,36 @@ export const songs = [
   ['4jAmmCEJGqM', 'くつをはこう- 鞋子穿上'],
   ['Kyl9xeeMbKU', 'あめ あめ あっちいけ - 雨雨快走开'],
   ['lEsIZrw3zyY', '刷牙'],
+  ['MWbqDo34rSs', 'いない いない ばあ——躲猫猫'],
+  ['ZDCivKXPVLw', 'セブンステップ——七步歌'],
+  ['1-Ae5Deniqc', 'ようびのうた——星期歌'],
+  ['FAcL1CGivx0', 'おなかすいた？——肚子饿了吗？'],
+  ['FIfqUIwbP4A', 'グーチョキパー #1——石头剪刀布 #1'],
+  ['wmezzTII8F0', 'おきがえのうた——换衣服之歌'],
+  ['b1-Q9IS9aOY', 'あさのしたくのうた——早晨准备之歌'],
+  ['XXOTxdXNL98', 'ひらいてとじて——张开、合上'],
+  ['3zTnn11cQz8', 'バスのタイヤ——巴士的轮子'],
+  ['8tFdX_w4fJI', 'おふろのうた——洗澡歌'],
+  ['5-f3P7gWZzc', 'うれしいときは——开心的时候'],
+  ['6hiiyDh9x5k', '10ぴきのきょうりゅう——十只小恐龙'],
+  ['xrwxtzWHJyU', '５わのアヒル——五只小鸭'],
+  ['3Ik_5vr1xpg', 'できます！——我会！'],
+  ['cwW1YnKWTYQ', '５ひきのチビザル——五只小猴子'],
 ].map(([id, title]) => ({ id, title, url: 'https://www.youtube.com/watch?v=' + id }));
 
 export const levels = ['不熟练', '一般熟练', '熟练'];
 export const defaults = { minutes: 15, repeats: [3, 2, 1] };
 export const captions = {
+  'MWbqDo34rSs': [
+    [8, 'いない いない ばあ みいつけた', 'Peek-a-boo, I see you'],
+    [15, 'いない いない ばあ みいつけた', 'Peek-a-boo, I see you'],
+    [25, 'いない いない ばあ いない いない ばあ いない いない ばあ', 'Peek-a-boo, peek-a-boo, peek-a-boo'],
+    [34, 'いない いない ばあ いない いない ばあ みいつけた', 'Peek-a-boo, peek-a-boo, I see you'],
+    [44, 'いない いない ばあ みいつけた', 'Peek-a-boo, I see you'],
+    [53, 'いない いない ばあ いない いない ばあ いない いない ばあ', 'Peek-a-boo, peek-a-boo, peek-a-boo'],
+    [63, 'いない いない ばあ いない いない ばあ いない いない ばあ', 'Peek-a-boo, peek-a-boo, peek-a-boo'],
+    [72, 'いない いない ばあ いない いない ばあ みいつけた', 'Peek-a-boo, peek-a-boo, I see you'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 92, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
