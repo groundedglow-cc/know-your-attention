@@ -22,21 +22,21 @@ function shortHash() {
   return full ? full.slice(0, 8) : 'unknown';
 }
 
-function htmlFiles(dir, out = []) {
+function assetFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) htmlFiles(full, out);
-    else if (name.endsWith('.html')) out.push(full);
+    if (statSync(full).isDirectory()) assetFiles(full, out);
+    else if (name.endsWith('.html') || name.endsWith('.js')) out.push(full);
   }
   return out;
 }
 
 const hash = shortHash();
 let count = 0;
-for (const file of htmlFiles(dist)) {
+for (const file of assetFiles(dist)) {
   const text = readFileSync(file, 'utf8');
   if (!text.includes('__VERSION__')) continue;
   writeFileSync(file, text.replaceAll('__VERSION__', hash));
   count++;
 }
-console.log(`[stamp-version] ${hash} stamped into ${count} html file(s)`);
+console.log(`[stamp-version] ${hash} stamped into ${count} asset file(s)`);
