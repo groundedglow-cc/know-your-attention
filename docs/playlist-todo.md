@@ -42,14 +42,14 @@ The first song is already implemented and should remain the reference example. C
 | 4 | おなかすいた？ | 肚子饿了吗？ | [视频](https://www.youtube.com/watch?v=FAcL1CGivx0) | done | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
 | 5 | グーチョキパー #1 | 石头剪刀布 #1 | [视频](https://www.youtube.com/watch?v=FIfqUIwbP4A) | done | 手势、左右手和物品名称，动作帮助理解和记忆。 |
 | 6 | おきがえのうた | 换衣服之歌 | [视频](https://www.youtube.com/watch?v=wmezzTII8F0) | done | 衣物名称与穿戴动作，句式重复，适合换衣服时练习。 |
-| 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | done | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
-| 8 | ひらいてとじて | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | done | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
-| 9 | バスのタイヤ | 巴士的轮子 | [视频](https://www.youtube.com/watch?v=3zTnn11cQz8) | done | 车轮、车门、雨刷和乘客等词汇；段落较多但重复句多。 |
-| 10 | おふろのうた | 洗澡歌 | [视频](https://www.youtube.com/watch?v=8tFdX_w4fJI) | done | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
-| 11 | うれしいときは | 开心的时候 | [视频](https://www.youtube.com/watch?v=5-f3P7gWZzc) | done | 情绪词搭配动作，学习“……的时候，就……”的表达。 |
-| 12 | 10ぴきのきょうりゅう | 十只小恐龙 | [视频](https://www.youtube.com/watch?v=6hiiyDh9x5k) | done | 从数字进阶到「匹」的读音，还包含较长的恐龙名称。 |
+| 7 | あさのしたくのうた「This Is The Way」 | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | done | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
+| 8 | ひらいてとじて「Open Shut Them」 | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | done | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
+| 9 | バスのタイヤ「The Wheels On The Bus」 | 巴士的轮子 | [视频](https://www.youtube.com/watch?v=3zTnn11cQz8) | done | 车轮、车门、雨刷和乘客等词汇；段落较多但重复句多。 |
+| 10 | おふろのうた「The Bath Song」 | 洗澡歌 | [视频](https://www.youtube.com/watch?v=8tFdX_w4fJI) | done | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
+| 11 | うれしいときは「If You're Happy」 | 开心的时候 | [视频](https://www.youtube.com/watch?v=5-f3P7gWZzc) | done | 情绪词搭配动作，学习“……的时候，就……”的表达。 |
+| 12 | 10ぴきのきょうりゅう「10 Little Dinosaurs」 | 十只小恐龙 | [视频](https://www.youtube.com/watch?v=6hiiyDh9x5k) | done | 从数字进阶到「匹」的读音，还包含较长的恐龙名称。 |
 | 13 | ５わのアヒル | 五只小鸭 | [视频](https://www.youtube.com/watch?v=xrwxtzWHJyU) | done | 倒数、量词「羽」与外出、返回的故事，需要跟随情节理解。 |
 | 14 | できます！ | 我会！ | [视频](https://www.youtube.com/watch?v=3Ik_5vr1xpg) | done | 多种动物和动作，反复切换“会／不会”，包含可能表达。 |
-| 15 | ５ひきのチビザル | 五只小猴子 | [视频](https://www.youtube.com/watch?v=cwW1YnKWTYQ) | done | 数量递减与完整故事，涉及掉下来、看医生、被责备等表达，综合难度最高。 |
+| 15 | ５ひきのチビザル「Five Little Monkeys」 | 五只小猴子 | [视频](https://www.youtube.com/watch?v=cwW1YnKWTYQ) | done | 数量递减与完整故事，涉及掉下来、看医生、被责备等表达，综合难度最高。 |
 
 链接已归档；后续直接使用这些视频进行提取，并遵循同一 checklist 和字幕数据结构。

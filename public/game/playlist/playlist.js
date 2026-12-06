@@ -22,15 +22,15 @@ export const songs = [
   ['FAcL1CGivx0', 'おなかすいた？——肚子饿了吗？'],
   ['FIfqUIwbP4A', 'グーチョキパー #1——石头剪刀布 #1'],
   ['wmezzTII8F0', 'おきがえのうた——换衣服之歌'],
-  ['b1-Q9IS9aOY', 'あさのしたくのうた——早晨准备之歌'],
-  ['XXOTxdXNL98', 'ひらいてとじて——张开、合上'],
-  ['3zTnn11cQz8', 'バスのタイヤ——巴士的轮子'],
-  ['8tFdX_w4fJI', 'おふろのうた——洗澡歌'],
-  ['5-f3P7gWZzc', 'うれしいときは——开心的时候'],
-  ['6hiiyDh9x5k', '10ぴきのきょうりゅう——十只小恐龙'],
+  ['b1-Q9IS9aOY', 'あさのしたくのうた「This Is The Way」'],
+  ['XXOTxdXNL98', 'ひらいてとじて「Open Shut Them」'],
+  ['3zTnn11cQz8', 'バスのタイヤ「The Wheels On The Bus」'],
+  ['8tFdX_w4fJI', 'おふろのうた「The Bath Song」'],
+  ['5-f3P7gWZzc', 'うれしいときは「If You\'re Happy」'],
+  ['6hiiyDh9x5k', '10ぴきのきょうりゅう「10 Little Dinosaurs」'],
   ['xrwxtzWHJyU', '５わのアヒル——五只小鸭'],
   ['3Ik_5vr1xpg', 'できます！——我会！'],
-  ['cwW1YnKWTYQ', '５ひきのチビザル——五只小猴子'],
+  ['cwW1YnKWTYQ', '５ひきのチビザル「Five Little Monkeys」'],
 ].map(([id, title]) => ({ id, title, url: 'https://www.youtube.com/watch?v=' + id }));
 
 export const levels = ['不熟练', '一般熟练', '熟练'];
