@@ -34,9 +34,14 @@ let feedbackClosed = false;
 let html5RecoveryAttempts = 0;
 let questionAnswer;
 let verified = false;
+let captionLanguage = 'en';
 const unavailable = new Set();
 const song = () => songs[data.cursor.index];
 const due = () => deadline && Date.now() >= deadline;
+
+try {
+  captionLanguage = localStorage.getItem('know-your-attention.caption-language') === 'zh' ? 'zh' : 'en';
+} catch {}
 
 function save() {
   try {
@@ -151,11 +156,15 @@ function renderCaptions(currentTime = -1) {
       const ja = document.createElement('strong');
       ja.textContent = line.ja;
       const en = document.createElement('span');
-      en.textContent = line.en;
+      en.textContent = line[captionLanguage] || line.en;
       item.append(time, ja, en);
       return item;
     }));
   }
+  [...ui.captions.children].forEach((item, index) => {
+    const translation = item.querySelector('span');
+    if (translation) translation.textContent = lines[index][captionLanguage] || lines[index].en;
+  });
   let activeIndex = -1;
   [...ui.captions.children].forEach((item, index) => {
     const active = currentTime >= lines[index].start && currentTime < lines[index].end;
@@ -169,9 +178,19 @@ function renderCaptions(currentTime = -1) {
     const ja = document.createElement('strong');
     ja.textContent = active.ja;
     const en = document.createElement('span');
-    en.textContent = active.en;
+    en.textContent = active[captionLanguage] || active.en;
     ui['fullscreen-caption'].append(ja, en);
   }
+}
+
+function setCaptionLanguage(language) {
+  captionLanguage = language === 'zh' ? 'zh' : 'en';
+  try { localStorage.setItem('know-your-attention.caption-language', captionLanguage); } catch {}
+  for (const button of document.querySelectorAll('[data-caption-language]')) {
+    const selected = button.dataset.captionLanguage === captionLanguage;
+    button.setAttribute('aria-pressed', String(selected));
+  }
+  renderCaptions(Number(player?.getCurrentTime?.()) || -1);
 }
 
 function updateClock(now = Date.now()) {
@@ -553,6 +572,9 @@ ui['show-history'].onclick = () => {
   ui.history.showModal();
 };
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => byId(button.dataset.close).close();
+for (const button of document.querySelectorAll('[data-caption-language]')) {
+  button.onclick = () => setCaptionLanguage(button.dataset.captionLanguage);
+}
 
 ui['answer-form'].onsubmit = event => {
   event.preventDefault();
@@ -591,6 +613,7 @@ const buildHash = window.__GIT_HASH__;
 ui.version.textContent = '版本 ' + (buildHash && buildHash !== '__VERSION__' ? buildHash : 'dev');
 
 renderTrack();
+setCaptionLanguage(captionLanguage);
 updateClock();
 if (storageError) ui.status.textContent = '浏览器暂时无法读取已保存的设置和反馈。';
 showStage('准备好就开始听歌。', { start: '开始播放' });

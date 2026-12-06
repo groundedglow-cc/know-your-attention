@@ -1,3 +1,5 @@
+import { zhBySong } from './playlist-translations.js?build=__VERSION__';
+
 export const songs = [
   ['lDK6wPj-b8A', '头、肩、膝、脚'],
   ['r63TEFAHfzE', 'おかたづけ——收拾整理'],
@@ -436,6 +438,12 @@ export const captions = {
     [117, 'ゴッシュッシュ ゴッシュッシュ 歯を磨こう 朝も 夜も', 'Brush brush brush, brush brush brush. Brush your teeth in the morning and night.'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 134, ja, en })),
 };
+
+for (const [id, lines] of Object.entries(captions)) {
+  const translations = zhBySong[id] ?? [];
+  lines.forEach((line, index) => { line.zh = translations[index] ?? line.en; });
+}
+
 const intervals = [1, 2, 4];
 
 export function latest(records, id) {
