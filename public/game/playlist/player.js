@@ -181,10 +181,32 @@ function updateClock(now = Date.now()) {
 }
 
 function leaveVideoFullscreen() {
+  ui['player-shell'].classList.remove('caption-mode');
   const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
   if (!fullscreen || !ui['player-shell'].contains(fullscreen)) return;
   const exit = document.exitFullscreen || document.webkitExitFullscreen;
   if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+}
+
+function nativeFullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+
+function leaveCaptionMode() {
+  const fullscreen = nativeFullscreenElement();
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (fullscreen && exit) Promise.resolve(exit.call(document)).catch(() => {});
+  ui['player-shell'].classList.remove('caption-mode');
+}
+
+function syncFullscreenState() {
+  const fullscreen = nativeFullscreenElement();
+  // A YouTube iframe can request its own fullscreen mode. Do not leave our
+  // CSS fallback layer covering it, otherwise the default YouTube zoom/exit
+  // control cannot return the page to its normal size on tablet browsers.
+  if (fullscreen && fullscreen !== ui['player-shell'] && ui['player-shell'].contains(fullscreen)) {
+    ui['player-shell'].classList.remove('caption-mode');
+  }
 }
 
 function loadApi() {
@@ -417,7 +439,16 @@ function tick() {
     ui.feedback.hidden = !showFeedback;
     if (showFeedback) leaveVideoFullscreen();
   }
-  if (phase === 'playing' && player?.getPlayerState() === 1) renderCaptions(player.getCurrentTime());
+  // HarmonyOS WebView and some iPad WebKit versions occasionally report -1
+  // from getPlayerState() while the iframe is visibly playing. The clock is
+  // still available, so use currentTime directly to keep the local captions
+  // highlighted instead of coupling subtitles to the state callback.
+  if (['loading', 'playing', 'blocked'].includes(phase) && player) {
+    try {
+      const currentTime = Number(player.getCurrentTime?.());
+      if (Number.isFinite(currentTime)) renderCaptions(currentTime);
+    } catch {}
+  }
 }
 
 ui.start.onclick = () => {
@@ -440,17 +471,38 @@ ui.replay.onclick = () => {
 ui.fullscreen.onclick = async () => {
   const shell = ui['player-shell'];
   try {
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (nativeFullscreenElement()) {
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       await exit?.call(document);
+      shell.classList.remove('caption-mode');
+    } else if (shell.classList.contains('caption-mode')) {
+      leaveCaptionMode();
     } else {
       const enter = shell.requestFullscreen || shell.webkitRequestFullscreen;
-      await enter?.call(shell);
+      if (!enter) {
+        shell.classList.add('caption-mode');
+        renderCaptions(Number(player?.getCurrentTime?.()) || -1);
+        return;
+      }
+      await enter.call(shell);
+      // Some tablet browsers expose the WebKit method but silently refuse
+      // element fullscreen. Keep the feature usable with a CSS viewport mode.
+      setTimeout(() => {
+        if (!nativeFullscreenElement()) {
+          shell.classList.add('caption-mode');
+          renderCaptions(Number(player?.getCurrentTime?.()) || -1);
+        }
+      }, 350);
     }
   } catch {
-    ui.status.textContent = '当前浏览器不支持页面全屏，请使用播放器内的全屏按钮。';
+    shell.classList.add('caption-mode');
+    renderCaptions(Number(player?.getCurrentTime?.()) || -1);
   }
 };
+ui['fullscreen-exit'].onclick = () => leaveCaptionMode();
+for (const event of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(event, syncFullscreenState);
+}
 
 ui['dismiss-feedback'].onclick = () => {
   feedbackClosed = true;

@@ -22,7 +22,11 @@
           <output id="clock" aria-label="剩余时间"></output>
         </div>
         <div class="stage">
-          <div id="player-shell" hidden><div id="player"></div><div id="fullscreen-caption" class="fullscreen-caption" aria-live="polite"></div></div>
+          <div id="player-shell" hidden>
+            <div id="player"></div>
+            <div id="fullscreen-caption" class="fullscreen-caption" aria-live="polite"></div>
+            <button id="fullscreen-exit" class="fullscreen-exit" type="button">退出全屏字幕</button>
+          </div>
           <div id="stage-message" class="stage-message">
             <div class="note" aria-hidden="true">♫</div>
             <p id="message" role="status"></p>
