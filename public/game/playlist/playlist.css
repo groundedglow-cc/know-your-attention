@@ -71,6 +71,16 @@ p { margin: 4px 0; color: var(--muted); }
 .note { color: var(--green); font-size: 3.5rem; line-height: 1; }
 .feedback { margin-top: 12px; background: #fff0da; border: 1px solid #ecd1a8; padding: 10px 14px; border-radius: 14px; }
 .feedback .actions { margin-top: 7px; }
+.feedback .level-button { display: grid; justify-items: start; gap: 1px; min-height: 54px; padding: 6px 10px; text-align: left; }
+.feedback .level-button strong { line-height: 1.2; }
+.feedback .level-button small { font-size: .74rem; font-weight: 500; color: var(--muted); line-height: 1.2; }
+.feedback .level-shape { font-size: .9rem; }
+.feedback .level-0 { border-color: #e8b5aa; }
+.feedback .level-0 .level-shape { color: #c4513d; }
+.feedback .level-1 { border-color: #e6c47d; }
+.feedback .level-1 .level-shape { color: #c68717; }
+.feedback .level-2 { border-color: #9bc7a7; }
+.feedback .level-2 .level-shape { color: #2d8a58; }
 .status:not(:empty) { margin: 10px 0 0; }
 .queue h2 span { font-size: .85rem; color: var(--muted); font-weight: 500; }
 .queue ol { padding-left: 0; margin: 12px -4px 0; max-height: 520px; overflow: auto; list-style: none; counter-reset: song; scrollbar-width: none; -ms-overflow-style: none; }

@@ -52,9 +52,9 @@
         <div id="feedback" class="feedback" hidden>
           <strong>这遍唱得怎么样？</strong>
           <div class="actions">
-            <button data-level="0">不熟练</button>
-            <button data-level="1">一般熟练</button>
-            <button data-level="2">熟练</button>
+            <button class="level-button level-0" data-level="0" title="还在学习，可以多听几遍" aria-label="不熟练，还在学习"><strong><span class="level-shape" aria-hidden="true">●</span> 不熟练</strong><small>还在学习</small></button>
+            <button class="level-button level-1" data-level="1" title="已经会一些，再练几遍" aria-label="一般熟练，快会了"><strong><span class="level-shape" aria-hidden="true">◐</span> 一般熟练</strong><small>快会了</small></button>
+            <button class="level-button level-2" data-level="2" title="已经会唱，可以继续保持" aria-label="熟练，会唱了"><strong><span class="level-shape" aria-hidden="true">●</span> 熟练</strong><small>会唱了</small></button>
             <button id="dismiss-feedback" aria-label="关闭反馈">×</button>
           </div>
         </div>
