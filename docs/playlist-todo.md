@@ -42,8 +42,8 @@ The first song is already implemented and should remain the reference example. C
 | 4 | おなかすいた？ | 肚子饿了吗？ | [视频](https://www.youtube.com/watch?v=FAcL1CGivx0) | done | 简短问答，加入香蕉、苹果等水果名称及吃饭用语。 |
 | 5 | グーチョキパー #1 | 石头剪刀布 #1 | [视频](https://www.youtube.com/watch?v=FIfqUIwbP4A) | done | 手势、左右手和物品名称，动作帮助理解和记忆。 |
 | 6 | おきがえのうた | 换衣服之歌 | [视频](https://www.youtube.com/watch?v=wmezzTII8F0) | done | 衣物名称与穿戴动作，句式重复，适合换衣服时练习。 |
-| 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | pending | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
-| 8 | ひらいてとじて | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | pending | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
+| 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | done | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
+| 8 | ひらいてとじて | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | done | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
 | 9 | バスのタイヤ | 巴士的轮子 | [视频](https://www.youtube.com/watch?v=3zTnn11cQz8) | pending | 车轮、车门、雨刷和乘客等词汇；段落较多但重复句多。 |
 | 10 | おふろのうた | 洗澡歌 | [视频](https://www.youtube.com/watch?v=8tFdX_w4fJI) | pending | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
 | 11 | うれしいときは | 开心的时候 | [视频](https://www.youtube.com/watch?v=5-f3P7gWZzc) | pending | 情绪词搭配动作，学习“……的时候，就……”的表达。 |
