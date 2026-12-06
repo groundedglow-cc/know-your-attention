@@ -45,7 +45,7 @@ The first song is already implemented and should remain the reference example. C
 | 7 | あさのしたくのうた | 早晨准备之歌 | [视频](https://www.youtube.com/watch?v=b1-Q9IS9aOY) | done | 洗脸、梳头、刷牙等生活动作，增加多个动词。 |
 | 8 | ひらいてとじて | 张开、合上 | [视频](https://www.youtube.com/watch?v=XXOTxdXNL98) | done | 动作指令及大小、快慢等对比表达，词汇类别更丰富。 |
 | 9 | バスのタイヤ | 巴士的轮子 | [视频](https://www.youtube.com/watch?v=3zTnn11cQz8) | done | 车轮、车门、雨刷和乘客等词汇；段落较多但重复句多。 |
-| 10 | おふろのうた | 洗澡歌 | [视频](https://www.youtube.com/watch?v=8tFdX_w4fJI) | pending | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
+| 10 | おふろのうた | 洗澡歌 | [视频](https://www.youtube.com/watch?v=8tFdX_w4fJI) | done | 身体部位加“能洗吗／能洗”的问答，可衔接身体部位歌。 |
 | 11 | うれしいときは | 开心的时候 | [视频](https://www.youtube.com/watch?v=5-f3P7gWZzc) | pending | 情绪词搭配动作，学习“……的时候，就……”的表达。 |
 | 12 | 10ぴきのきょうりゅう | 十只小恐龙 | [视频](https://www.youtube.com/watch?v=6hiiyDh9x5k) | pending | 从数字进阶到「匹」的读音，还包含较长的恐龙名称。 |
 | 13 | ５わのアヒル | 五只小鸭 | [视频](https://www.youtube.com/watch?v=xrwxtzWHJyU) | pending | 倒数、量词「羽」与外出、返回的故事，需要跟随情节理解。 |
