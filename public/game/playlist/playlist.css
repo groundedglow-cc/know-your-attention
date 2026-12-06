@@ -9,8 +9,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; padding: 24px clamp(16px, 4vw, 48px) 60px; }
-main { max-width: 1140px; margin: auto; }
+body { margin: 0; padding: 16px clamp(14px, 3vw, 36px) 40px; }
+main { max-width: 1240px; margin: auto; }
 a { color: var(--green); }
 .bar, .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .bar { justify-content: space-between; }
@@ -22,12 +22,19 @@ button {
 button:hover { border-color: var(--green); }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #218471; outline-offset: 3px; }
 button.primary { background: var(--green); color: white; border-color: var(--green); }
-h1 { font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.04em; margin: 26px 0 16px; }
+.top-links { gap: 14px; }
+.link-button { min-height: 32px; padding: 3px 1px; border: 0; border-radius: 0; background: transparent; font-size: .92rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.link-button:hover { border-color: transparent; opacity: .78; }
+.history-link { color: #7e4cb9; }
+.settings-link { color: #286455; }
+.page-heading { margin: 14px 0 14px; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); letter-spacing: -.04em; line-height: 1.1; margin: 0 0 5px; }
+.page-heading p { margin: 0; font-size: .96rem; }
 h2 { font-size: 1.25rem; margin: 0; }
 p { margin: 4px 0; color: var(--muted); }
-.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr); align-items: start; gap: 20px; }
-.card { background: var(--paper); border: 1px solid var(--edge); border-radius: 22px; padding: clamp(14px, 3vw, 24px); box-shadow: 0 5px 0 #e9ddc6; }
-.track-header { margin-bottom: 14px; }
+.layout { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(255px, .85fr); align-items: start; gap: 14px; }
+.card { background: var(--paper); border: 1px solid var(--edge); border-radius: 18px; padding: clamp(12px, 2vw, 18px); box-shadow: 0 3px 0 #e9ddc6; }
+.track-header { margin-bottom: 10px; }
 #clock { border-radius: 999px; background: #e2f1e8; padding: 5px 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .stage { border-radius: 15px; overflow: hidden; position: relative; background: #e2f1e8; }
 #player-shell { min-height: 200px; aspect-ratio: 16 / 9; background: #172822; }
