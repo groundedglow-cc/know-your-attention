@@ -71,7 +71,8 @@ p { margin: 4px 0; color: var(--muted); }
 .note { color: var(--green); font-size: 3.5rem; line-height: 1; }
 .feedback { margin-top: 12px; background: #fff0da; border: 1px solid #ecd1a8; padding: 10px 14px; border-radius: 14px; }
 .feedback .actions { margin-top: 7px; }
-.feedback .level-button { display: grid; justify-items: start; gap: 1px; min-height: 54px; padding: 6px 10px; text-align: left; }
+.feedback .level-button { display: grid; flex: 0 1 auto; justify-items: start; gap: 1px; min-width: 7.2em; min-height: 54px; padding: 6px 10px; text-align: left; }
+.feedback .level-button strong, .feedback .level-button small { white-space: nowrap; }
 .feedback .level-button strong { line-height: 1.2; }
 .feedback .level-button small { font-size: .74rem; font-weight: 500; color: var(--muted); line-height: 1.2; }
 .feedback .level-shape { font-size: .9rem; }
