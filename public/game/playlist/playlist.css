@@ -63,11 +63,13 @@ p { margin: 4px 0; color: var(--muted); }
 .feedback .actions { margin-top: 7px; }
 .status:not(:empty) { margin: 10px 0 0; }
 .queue h2 span { font-size: .85rem; color: var(--muted); font-weight: 500; }
-.queue ol, #records { padding-left: 1.5rem; margin: 12px 0 0; max-height: 520px; overflow: auto; }
-.queue li { padding: 7px 9px; margin: 2px 0; border-radius: 8px; }
+.queue ol { padding-left: 0; margin: 12px 0 0; max-height: 520px; overflow: auto; list-style: none; counter-reset: song; }
+#records { padding-left: 1.5rem; margin: 12px 0 0; max-height: 520px; overflow: auto; }
+.queue li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; padding: 2px 0; margin: 2px 0; border-radius: 8px; counter-increment: song; }
+.queue li::before { content: counter(song) '.'; padding: 9px 7px 9px 0; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .queue li[aria-current] { background: #e2f1e8; font-weight: 700; }
 .queue li:has(.song-select) { padding: 0; }
-.song-select { display: block; width: 100%; min-height: 44px; padding: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--green); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(40, 100, 85, .16); }
+.song-select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 9px; border: 0; border-radius: 8px; background: transparent; text-align: left; color: var(--green); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(40, 100, 85, .16); }
 .song-select:hover { text-decoration: underline; }
 dialog input[type="checkbox"] { width: auto; accent-color: var(--green); }
 small { color: var(--muted); display: block; }
