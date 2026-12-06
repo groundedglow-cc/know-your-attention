@@ -35,6 +35,7 @@ let html5RecoveryAttempts = 0;
 let questionAnswer;
 let verified = false;
 let captionLanguage = 'en';
+let lastCaptionKey = '';
 const unavailable = new Set();
 const song = () => songs[data.cursor.index];
 const due = () => deadline && Date.now() >= deadline;
@@ -137,6 +138,7 @@ function showStage(message, { start = '', next = false, replay = false } = {}) {
 function renderCaptions(currentTime = -1) {
   const lines = captions[song().id];
   if (!lines) {
+    lastCaptionKey = '';
     ui.captions.hidden = true;
     ui.fullscreen.hidden = false;
     ui.fullscreen.textContent = '全屏播放（暂无字幕）';
@@ -173,6 +175,12 @@ function renderCaptions(currentTime = -1) {
     else item.removeAttribute('aria-current');
   });
   const active = lines[activeIndex];
+  const captionKey = `${song().id}:${activeIndex}`;
+  if (active && captionKey !== lastCaptionKey && !nativeFullscreenElement() && !ui['player-shell'].classList.contains('caption-mode')) {
+    const activeItem = ui.captions.children[activeIndex];
+    activeItem?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+  lastCaptionKey = captionKey;
   ui['fullscreen-caption'].replaceChildren();
   if (active) {
     const ja = document.createElement('strong');
