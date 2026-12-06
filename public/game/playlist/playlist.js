@@ -157,6 +157,18 @@ export const captions = {
     [105, 'つま先洗えるよ 手も洗えるよ', 'I can wash my toes. I can wash my hands'],
     [113, '鼻洗えるよ お風呂の入り方', 'I can wash my nose. This is the way we take a bath'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 130, ja, en })),
+  '5-f3P7gWZzc': [
+    [13, '嬉しい時は 拍手しよう', "When you're happy, clap your hands. When you're happy, clap your hands"],
+    [21, '嬉しい時は 拍手しよう パンパン', "When you're happy, clap your hands, clap clap. When you're happy, clap your hands"],
+    [34, '怒ってる時は 足鳴らそう', "When you're angry, stomp your feet. When you're angry, stomp your feet"],
+    [42, '怒ってる時は 足鳴らそう ドンドン', "When you're angry, stomp your feet, stomp stomp. When you're angry, stomp your feet"],
+    [55, '怖い時は 叫ぼう キャーキャー', "When you're scared, scream (scream). When you're scared, scream (scream)"],
+    [63, '怖い時は 叫ぼう キャーキャー', "When you're scared, scream (scream). When you're scared, scream (scream)"],
+    [76, '眠い時は 昼寝しよう', "When you're sleepy, take a nap. When you're sleepy, take a nap"],
+    [84, '眠い時は 昼寝しよう スヤスヤ', "When you're sleepy, take a nap. When you're sleepy, take a nap, sleepy sleepy"],
+    [96, '嬉しい時は 拍手しよう', "When you're happy, clap your hands. When you're happy, clap your hands"],
+    [105, '嬉しい時は 拍手しよう パンパン', "When you're happy, clap your hands, clap clap. When you're happy, clap your hands"],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 119, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
