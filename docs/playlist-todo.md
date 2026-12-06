@@ -50,6 +50,6 @@ The first song is already implemented and should remain the reference example. C
 | 12 | 10ぴきのきょうりゅう | 十只小恐龙 | [视频](https://www.youtube.com/watch?v=6hiiyDh9x5k) | done | 从数字进阶到「匹」的读音，还包含较长的恐龙名称。 |
 | 13 | ５わのアヒル | 五只小鸭 | [视频](https://www.youtube.com/watch?v=xrwxtzWHJyU) | done | 倒数、量词「羽」与外出、返回的故事，需要跟随情节理解。 |
 | 14 | できます！ | 我会！ | [视频](https://www.youtube.com/watch?v=3Ik_5vr1xpg) | done | 多种动物和动作，反复切换“会／不会”，包含可能表达。 |
-| 15 | ５ひきのチビザル | 五只小猴子 | [视频](https://www.youtube.com/watch?v=cwW1YnKWTYQ) | pending | 数量递减与完整故事，涉及掉下来、看医生、被责备等表达，综合难度最高。 |
+| 15 | ５ひきのチビザル | 五只小猴子 | [视频](https://www.youtube.com/watch?v=cwW1YnKWTYQ) | done | 数量递减与完整故事，涉及掉下来、看医生、被责备等表达，综合难度最高。 |
 
 链接已归档；后续直接使用这些视频进行提取，并遵循同一 checklist 和字幕数据结构。

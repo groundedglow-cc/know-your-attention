@@ -230,6 +230,18 @@ export const captions = {
     [171, '歌えます 踊れます できます！', 'We can sing. We can dance. Yes, we can.'],
     [184, 'できます できます できます', 'Yes, we can. Yes, we can. Yes, we can.'],
   ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 210, ja, en })),
+  'cwW1YnKWTYQ': [
+    [19, '５匹のチビザル ベッドでピョン', 'Five little monkeys jumping on the bed'],
+    [27, '１匹落ちて頭をドン ママがお医者に話したら ピョンピョンだめよと叱られた', 'One fell off and bumped his head. When mama talked to the doctor, she was scolded, “No more jumping!”'],
+    [41, '４匹のチビザル ベッドでピョン', 'Four little monkeys jumping on the bed'],
+    [49, '１匹落ちて頭をドン ママがお医者に話したら ピョンピョンだめよと叱られた', 'One fell off and bumped his head. When mama talked to the doctor, she was scolded, “No more jumping!”'],
+    [63, '３匹のチビザル ベッドでピョン', 'Three little monkeys jumping on the bed'],
+    [71, '１匹落ちて頭をドン ママがお医者に話したら ピョンピョンだめよと叱られた', 'One fell off and bumped her head. When mama talked to the doctor, she was scolded, “No more jumping!”'],
+    [85, '２匹のチビザル ベッドでピョン', 'Two little monkeys jumping on the bed'],
+    [93, '１匹落ちて頭をドン ママがお医者に話したら ピョンピョンだめよと叱られた', 'One fell off and bumped his head. When mama talked to the doctor, she was scolded, “No more jumping!”'],
+    [107, '１匹のチビザル ベッドでピョン', 'One little monkey jumping on the bed'],
+    [115, '１匹落ちて頭をドン ママがお医者に話したら ピョンピョンだめよと叱られた', 'She finally fell off and bumped her head. When mama talked to the doctor, she was scolded, “No more jumping!”'],
+  ].map(([start, ja, en], index, rows) => ({ start, end: rows[index + 1]?.[0] ?? 130, ja, en })),
   'lDK6wPj-b8A': [
     [11, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
     [18, 'あたま かた ひざ あし', 'Head, shoulders, knees, toes'],
