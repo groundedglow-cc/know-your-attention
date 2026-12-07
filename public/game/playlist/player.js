@@ -41,6 +41,14 @@ let lastCaptionKey = '';
 let resumePosition;
 let lastResumeSave = 0;
 const unavailable = new Set();
+const playerErrorText = {
+  2: '视频参数无效，当前视频地址无法解析。',
+  5: 'YouTube HTML5 播放器无法在当前浏览器继续播放。',
+  100: '视频不存在、已删除或已设为私密。',
+  101: '视频作者不允许在外部网站嵌入播放。',
+  150: '视频作者不允许在外部网站嵌入播放。',
+  153: 'YouTube 没有收到有效的来源标识，可能与浏览器隐私策略或网络拦截有关。',
+};
 const song = () => songs[data.cursor.index];
 const due = () => deadline && Date.now() >= deadline;
 
@@ -157,10 +165,36 @@ function selectSong(index) {
 // iframe has been interacted with. pointerup + touchend + click cover modern,
 // legacy, and keyboard/mouse paths; a short window dedupes the follow-up click.
 let lastQueueSelection = 0;
-function queueSelection(event) {
-  if (event.type === 'pointerup' && event.button !== 0) return;
+let queueGesture;
+
+function queuePoint(event) {
+  const point = event.touches?.[0] || event.changedTouches?.[0] || event;
+  return { x: Number(point.clientX) || 0, y: Number(point.clientY) || 0 };
+}
+
+function queuePressStart(event) {
   const button = event.target.closest?.('.song-select');
   if (!button) return;
+  const { x, y } = queuePoint(event);
+  queueGesture = { button, x, y, moved: false };
+}
+
+function queuePressMove(event) {
+  if (!queueGesture) return;
+  const { x, y } = queuePoint(event);
+  if (Math.hypot(x - queueGesture.x, y - queueGesture.y) > 10) queueGesture.moved = true;
+}
+
+function queueSelection(event) {
+  if (event.type === 'pointerup' && event.button !== 0) return;
+  if (queueGesture?.moved) {
+    lastQueueSelection = Date.now();
+    queueGesture = undefined;
+    return;
+  }
+  const button = event.target.closest?.('.song-select');
+  if (!button) return;
+  queueGesture = undefined;
   const now = Date.now();
   if (now - lastQueueSelection < 500) return;
   lastQueueSelection = now;
@@ -185,6 +219,28 @@ function showStage(message, { start = '', next = false, replay = false } = {}) {
   ui.start.textContent = start;
   ui.next.hidden = !next;
   ui.replay.hidden = !replay;
+}
+
+function showPlayerError(message, { code = '', canRetry = true } = {}) {
+  const dialog = ui['player-error'];
+  if (!dialog?.showModal) return;
+  const reason = code && playerErrorText[code] ? playerErrorText[code] : message;
+  ui['player-error-message'].textContent = code ? `${reason}（错误码 ${code}）` : reason;
+  ui['player-error-detail'].textContent = code === '5'
+    ? '通常不需要刷新页面，系统会先自动重连；如果仍无法播放，请点击“仅重试播放器”。'
+    : code === '101' || code === '150'
+      ? '刷新页面无法解除嵌入限制，请点击“关闭提示”后跳过这首。'
+      : code === '100'
+        ? '刷新页面无法恢复已删除或私密视频，请点击“关闭提示”后跳过这首。'
+        : '可以先点击“仅重试播放器”；只有重试后仍然失败时，再考虑刷新页面。';
+  ui['player-error-retry'].hidden = !canRetry;
+  if (!dialog.open) {
+    try { dialog.showModal(); } catch {}
+  }
+}
+
+function closePlayerError() {
+  if (ui['player-error']?.open) ui['player-error'].close();
 }
 
 function renderCaptions(currentTime = -1) {
@@ -330,7 +386,7 @@ async function playPass() {
     if (due()) return openGate();
     clearTimeout(loadTimeout);
     loadTimeout = setTimeout(() => {
-      if (phase === 'loading') handleError('加载超时，请重试或跳到下一首。');
+      if (phase === 'loading') handleError('加载超时，请重试或跳到下一首。', false, 'timeout');
     }, 18000);
     if (player) {
       if (playerReady) loadCurrentVideo(player);
@@ -353,13 +409,13 @@ async function playPass() {
         },
         onError: ({ data: code }) => {
           if (Number(code) === 5) return handleHtml5Error();
-          handleError(`这首暂时无法嵌入播放（${code}）。`, true);
+          handleError(`这首暂时无法嵌入播放（${code}）。`, true, String(code));
         },
       },
     });
   } catch {
     if (request !== playRequest || phase !== 'loading') return;
-    handleError('YouTube 播放器加载失败，请检查网络后重试。');
+    handleError('YouTube 播放器加载失败，请检查网络后重试。', false, 'load');
   }
 }
 
@@ -387,6 +443,7 @@ function handleHtml5Error() {
   showStage(retryAutomatically ? '播放器正在重新连接…' : '播放器连接中断，请点击重试。', {
     start: retryAutomatically ? '' : '重试',
   });
+  showPlayerError('播放器连接中断。', { code: '5' });
   if (retryAutomatically) {
     setTimeout(() => {
       if (phase === 'error') playPass();
@@ -394,7 +451,7 @@ function handleHtml5Error() {
   }
 }
 
-function handleError(message, canSkip = false) {
+function handleError(message, canSkip = false, code = '') {
   if (!['loading', 'playing', 'blocked'].includes(phase)) return;
   clearTimeout(loadTimeout);
   phase = 'error';
@@ -403,11 +460,13 @@ function handleError(message, canSkip = false) {
   if (player && !playerReady) resetPlayer();
   if (canSkip) unavailable.add(song().id);
   showStage(message, { start: '重试', next: canSkip });
+  showPlayerError(message, { code, canRetry: code !== '101' && code !== '150' && code !== '100' });
   if (due()) openGate();
 }
 
 function playerState({ data: state, target }) {
   if (state === 1) {
+    closePlayerError();
     if (!['playing', 'loading', 'blocked'].includes(phase)) {
       target.stopVideo();
       return;
@@ -643,6 +702,14 @@ ui['show-history'].onclick = () => {
   ui.history.showModal();
 };
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => byId(button.dataset.close).close();
+ui['player-error-retry'].onclick = () => {
+  closePlayerError();
+  if (phase !== 'error') return;
+  unavailable.delete(song().id);
+  playPass();
+};
+ui['player-error-reload'].onclick = () => window.location.reload();
+ui['player-error-close'].onclick = closePlayerError;
 for (const button of document.querySelectorAll('[data-caption-language]')) {
   button.onclick = () => setCaptionLanguage(button.dataset.captionLanguage);
 }
@@ -677,6 +744,15 @@ ui.end.onclick = () => {
   updateClock();
 };
 
+for (const type of ['pointerdown', 'touchstart']) {
+  document.addEventListener(type, queuePressStart, { capture: true, passive: true });
+}
+for (const type of ['pointermove', 'touchmove']) {
+  document.addEventListener(type, queuePressMove, { capture: true, passive: true });
+}
+for (const type of ['pointercancel', 'touchcancel']) {
+  document.addEventListener(type, () => { queueGesture = undefined; }, { capture: true, passive: true });
+}
 for (const type of ['pointerup', 'touchend', 'click']) {
   document.addEventListener(type, queueSelection, { capture: true, passive: true });
 }

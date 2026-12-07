@@ -101,6 +101,16 @@
     </form>
     <button id="end" type="button">结束本次播放</button>
   </dialog>
+  <dialog id="player-error" aria-labelledby="player-error-title">
+    <h2 id="player-error-title">播放器遇到问题</h2>
+    <p id="player-error-message" role="alert"></p>
+    <p id="player-error-detail" class="error-detail"></p>
+    <div class="actions error-actions">
+      <button id="player-error-retry" class="primary" type="button">仅重试播放器</button>
+      <button id="player-error-reload" type="button">刷新页面</button>
+      <button id="player-error-close" type="button">关闭提示</button>
+    </div>
+  </dialog>
   <footer class="build-version" id="version"></footer>
   <script>window.__GIT_HASH__ = "__VERSION__";</script>
   <script type="module" src="/game/playlist/player.js?build=__VERSION__"></script>

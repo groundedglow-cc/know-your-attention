@@ -107,5 +107,7 @@ dialog form, #records { margin-bottom: 14px; }
 #records { max-height: 55vh; }
 #records li { padding: 7px 0; }
 #answer-error { color: #9a402d; }
+.error-detail { white-space: pre-line; }
+.error-actions { margin-top: 16px; }
 @media (max-width: 740px) { .layout { grid-template-columns: 1fr; } }
 .build-version { margin-top: 18px; text-align: center; color: #8b9b94; font-size: .8rem; font-variant-numeric: tabular-nums; }
