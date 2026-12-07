@@ -64,12 +64,15 @@ function clearResumePosition() {
   try { localStorage.removeItem(resumeKey); } catch {}
 }
 
-function saveResumePosition(force = false) {
+function saveResumePosition(force = false, currentTime = NaN) {
   if (!player || !['loading', 'playing', 'blocked'].includes(phase)) return;
   const now = Date.now();
   if (!force && now - lastResumeSave < 1000) return;
   let seconds;
-  try { seconds = Number(player.getCurrentTime?.()); } catch { return; }
+  if (Number.isFinite(currentTime)) seconds = currentTime;
+  else {
+    try { seconds = Number(player.getCurrentTime?.()); } catch { return; }
+  }
   if (!Number.isFinite(seconds) || seconds <= 2) return;
   const next = { id: song().id, seconds, savedAt: now };
   resumePosition = next;
@@ -510,9 +513,13 @@ function tick() {
     if (now >= switchingAt) advance();
     else showSwitch(Math.ceil((switchingAt - now) / 1000));
   }
+  let currentTime = NaN;
+  if (['loading', 'playing', 'blocked'].includes(phase) && player) {
+    try { currentTime = Number(player.getCurrentTime?.()); } catch {}
+  }
   if (phase === 'playing' && !feedbackClosed && player?.getPlayerState() === 1) {
     const duration = player.getDuration();
-    const remaining = duration - player.getCurrentTime();
+    const remaining = duration - currentTime;
     const showFeedback = duration > 0 && remaining <= 10 && remaining > 0;
     ui.feedback.hidden = !showFeedback;
     if (showFeedback) leaveVideoFullscreen();
@@ -522,11 +529,8 @@ function tick() {
   // still available, so use currentTime directly to keep the local captions
   // highlighted instead of coupling subtitles to the state callback.
   if (['loading', 'playing', 'blocked'].includes(phase) && player) {
-    saveResumePosition();
-    try {
-      const currentTime = Number(player.getCurrentTime?.());
-      if (Number.isFinite(currentTime)) renderCaptions(currentTime);
-    } catch {}
+    saveResumePosition(false, currentTime);
+    if (Number.isFinite(currentTime)) renderCaptions(currentTime);
   }
 }
 
@@ -684,4 +688,4 @@ setCaptionLanguage(captionLanguage);
 updateClock();
 if (storageError) ui.status.textContent = '浏览器暂时无法读取已保存的设置和反馈。';
 showStage('准备好就开始听歌。', { start: '开始播放' });
-setInterval(tick, 250);
+setInterval(tick, 500);
