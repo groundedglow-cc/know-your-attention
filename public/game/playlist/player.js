@@ -1,6 +1,8 @@
 import { songs, levels, defaults, latest, repeatTarget, nextSong, captions } from './playlist.js?build=__VERSION__';
 
 const key = 'know-your-attention.playlist.v1';
+const resumeKey = 'know-your-attention.playlist.resume.v1';
+const resumeMaxAge = 30 * 60 * 1000;
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(node => [node.id, node]));
 
@@ -36,6 +38,8 @@ let questionAnswer;
 let verified = false;
 let captionLanguage = 'en';
 let lastCaptionKey = '';
+let resumePosition;
+let lastResumeSave = 0;
 const unavailable = new Set();
 const song = () => songs[data.cursor.index];
 const due = () => deadline && Date.now() >= deadline;
@@ -43,6 +47,50 @@ const due = () => deadline && Date.now() >= deadline;
 try {
   captionLanguage = localStorage.getItem('know-your-attention.caption-language') === 'zh' ? 'zh' : 'en';
 } catch {}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(resumeKey) || 'null');
+  if (saved && typeof saved.id === 'string' && Number.isFinite(saved.seconds) && Number.isFinite(saved.savedAt)
+    && Date.now() - saved.savedAt < resumeMaxAge && saved.seconds > 2) {
+    resumePosition = saved;
+  } else {
+    localStorage.removeItem(resumeKey);
+  }
+} catch {}
+
+function clearResumePosition() {
+  resumePosition = undefined;
+  lastResumeSave = 0;
+  try { localStorage.removeItem(resumeKey); } catch {}
+}
+
+function saveResumePosition(force = false) {
+  if (!player || !['loading', 'playing', 'blocked'].includes(phase)) return;
+  const now = Date.now();
+  if (!force && now - lastResumeSave < 1000) return;
+  let seconds;
+  try { seconds = Number(player.getCurrentTime?.()); } catch { return; }
+  if (!Number.isFinite(seconds) || seconds <= 2) return;
+  const next = { id: song().id, seconds, savedAt: now };
+  resumePosition = next;
+  lastResumeSave = now;
+  try { localStorage.setItem(resumeKey, JSON.stringify(next)); } catch {}
+}
+
+function takeResumeStart(id) {
+  if (!resumePosition || resumePosition.id !== id || Date.now() - resumePosition.savedAt >= resumeMaxAge) {
+    if (resumePosition && resumePosition.id === id) clearResumePosition();
+    return 0;
+  }
+  const seconds = Math.max(0, Math.floor(resumePosition.seconds));
+  clearResumePosition();
+  return seconds;
+}
+
+function loadCurrentVideo(target) {
+  const startSeconds = takeResumeStart(song().id);
+  target.loadVideoById(startSeconds > 0 ? { videoId: song().id, startSeconds } : song().id);
+}
 
 function save() {
   try {
@@ -91,6 +139,7 @@ function selectSong(index) {
     pendingMinutes = data.settings.minutes;
     unavailable.clear();
   }
+  clearResumePosition();
   unavailable.delete(songs[index].id);
   html5RecoveryAttempts = 0;
   data.cursor = { index, round: data.cursor.round, completed: 0 };
@@ -281,7 +330,7 @@ async function playPass() {
       if (phase === 'loading') handleError('加载超时，请重试或跳到下一首。');
     }, 18000);
     if (player) {
-      if (playerReady) player.loadVideoById(song().id);
+      if (playerReady) loadCurrentVideo(player);
       return;
     }
     player = new window.YT.Player('player', {
@@ -290,7 +339,7 @@ async function playPass() {
       events: {
         onReady: ({ target }) => {
           playerReady = true;
-          if (phase === 'loading' && !due()) target.loadVideoById(song().id);
+          if (phase === 'loading' && !due()) loadCurrentVideo(target);
         },
         onStateChange: playerState,
         onAutoplayBlocked: () => {
@@ -324,6 +373,7 @@ function resetPlayer() {
 
 function handleHtml5Error() {
   if (!['loading', 'playing', 'blocked'].includes(phase)) return;
+  saveResumePosition(true);
   html5RecoveryAttempts++;
   resetPlayer();
   phase = 'error';
@@ -372,6 +422,7 @@ function playerState({ data: state, target }) {
 }
 
 function completePass() {
+  clearResumePosition();
   leaveVideoFullscreen();
   const { cursor, lastRound } = data;
   cursor.completed++;
@@ -471,12 +522,20 @@ function tick() {
   // still available, so use currentTime directly to keep the local captions
   // highlighted instead of coupling subtitles to the state callback.
   if (['loading', 'playing', 'blocked'].includes(phase) && player) {
+    saveResumePosition();
     try {
       const currentTime = Number(player.getCurrentTime?.());
       if (Number.isFinite(currentTime)) renderCaptions(currentTime);
     } catch {}
   }
 }
+
+for (const event of ['pagehide', 'beforeunload']) {
+  window.addEventListener(event, () => saveResumePosition(true), { passive: true });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveResumePosition(true);
+});
 
 ui.start.onclick = () => {
   if (phase === 'error') {
