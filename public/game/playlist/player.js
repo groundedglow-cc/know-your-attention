@@ -187,6 +187,10 @@ function queuePressMove(event) {
 
 function queueSelection(event) {
   if (event.type === 'pointerup' && event.button !== 0) return;
+  if (queueGesture && (event.type === 'pointerup' || event.type === 'touchend')) {
+    const { x, y } = queuePoint(event);
+    if (Math.hypot(x - queueGesture.x, y - queueGesture.y) > 10) queueGesture.moved = true;
+  }
   if (queueGesture?.moved) {
     lastQueueSelection = Date.now();
     queueGesture = undefined;
@@ -753,6 +757,10 @@ for (const type of ['pointermove', 'touchmove']) {
 for (const type of ['pointercancel', 'touchcancel']) {
   document.addEventListener(type, () => { queueGesture = undefined; }, { capture: true, passive: true });
 }
+ui.songs.addEventListener('scroll', () => {
+  if (queueGesture) queueGesture.moved = true;
+  lastQueueSelection = Date.now();
+}, { passive: true });
 for (const type of ['pointerup', 'touchend', 'click']) {
   document.addEventListener(type, queueSelection, { capture: true, passive: true });
 }
