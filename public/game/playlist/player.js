@@ -341,6 +341,12 @@ function leaveCaptionMode() {
   ui['player-shell'].classList.remove('caption-mode');
 }
 
+function enterCaptionMode() {
+  cssFullscreenActive = true;
+  ui['player-shell'].classList.add('caption-mode');
+  renderCaptions(Number(player?.getCurrentTime?.()) || -1);
+}
+
 function syncFullscreenState() {
   const fullscreen = nativeFullscreenElement();
   if (cssFullscreenActive) {
@@ -353,9 +359,7 @@ function syncFullscreenState() {
   if (fullscreen && fullscreen !== ui['player-shell'] && ui['player-shell'].contains(fullscreen) && useCssFullscreen()) {
     const exit = document.exitFullscreen || document.webkitExitFullscreen;
     if (exit) Promise.resolve(exit.call(document)).catch(() => {});
-    cssFullscreenActive = true;
-    ui['player-shell'].classList.add('caption-mode');
-    renderCaptions(Number(player?.getCurrentTime?.()) || -1);
+    enterCaptionMode();
     return;
   }
   // A YouTube iframe can request its own fullscreen mode. Do not leave our
@@ -649,19 +653,20 @@ ui.replay.onclick = () => {
 ui.fullscreen.onclick = async () => {
   const shell = ui['player-shell'];
   try {
-    if (nativeFullscreenElement()) {
+    if (useCssFullscreen()) {
+      if (shell.classList.contains('caption-mode')) return leaveCaptionMode();
+      const fullscreen = nativeFullscreenElement();
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fullscreen && exit) {
+        try { await exit.call(document); } catch {}
+      }
+      enterCaptionMode();
+    } else if (nativeFullscreenElement()) {
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       await exit?.call(document);
       shell.classList.remove('caption-mode');
     } else if (shell.classList.contains('caption-mode')) {
       leaveCaptionMode();
-    } else if (useCssFullscreen()) {
-      // On HarmonyOS/Android browsers, fullscreening the YouTube iframe makes
-      // the parent DOM invisible. Keep the shell as the fullscreen surface so
-      // our live captions and exit control stay in the same visible layer.
-      cssFullscreenActive = true;
-      shell.classList.add('caption-mode');
-      renderCaptions(Number(player?.getCurrentTime?.()) || -1);
     } else {
       const enter = shell.requestFullscreen || shell.webkitRequestFullscreen;
       if (!enter) {
