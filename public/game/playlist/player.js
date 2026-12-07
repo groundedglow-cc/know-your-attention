@@ -40,6 +40,7 @@ let captionLanguage = 'en';
 let lastCaptionKey = '';
 let resumePosition;
 let lastResumeSave = 0;
+let cssFullscreenActive = false;
 const unavailable = new Set();
 const playerErrorText = {
   2: '视频参数无效，当前视频地址无法解析。',
@@ -320,6 +321,7 @@ function updateClock(now = Date.now()) {
 }
 
 function leaveVideoFullscreen() {
+  cssFullscreenActive = false;
   ui['player-shell'].classList.remove('caption-mode');
   const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
   if (!fullscreen || !ui['player-shell'].contains(fullscreen)) return;
@@ -332,6 +334,7 @@ function nativeFullscreenElement() {
 }
 
 function leaveCaptionMode() {
+  cssFullscreenActive = false;
   const fullscreen = nativeFullscreenElement();
   const exit = document.exitFullscreen || document.webkitExitFullscreen;
   if (fullscreen && exit) Promise.resolve(exit.call(document)).catch(() => {});
@@ -340,12 +343,34 @@ function leaveCaptionMode() {
 
 function syncFullscreenState() {
   const fullscreen = nativeFullscreenElement();
+  if (cssFullscreenActive) {
+    if (fullscreen && fullscreen !== ui['player-shell'] && ui['player-shell'].contains(fullscreen)) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    }
+    return;
+  }
+  if (fullscreen && fullscreen !== ui['player-shell'] && ui['player-shell'].contains(fullscreen) && useCssFullscreen()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    cssFullscreenActive = true;
+    ui['player-shell'].classList.add('caption-mode');
+    renderCaptions(Number(player?.getCurrentTime?.()) || -1);
+    return;
+  }
   // A YouTube iframe can request its own fullscreen mode. Do not leave our
   // CSS fallback layer covering it, otherwise the default YouTube zoom/exit
   // control cannot return the page to its normal size on tablet browsers.
   if (fullscreen && fullscreen !== ui['player-shell'] && ui['player-shell'].contains(fullscreen)) {
     ui['player-shell'].classList.remove('caption-mode');
   }
+}
+
+function useCssFullscreen() {
+  const ua = navigator.userAgent || '';
+  const tabletBrowser = /Android|HarmonyOS|HUAWEI|HuaweiBrowser|ArkWeb|iPad|iPhone/i.test(ua);
+  const touchDevice = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  return tabletBrowser || (touchDevice && Math.min(window.innerWidth, window.innerHeight) < 1100);
 }
 
 function loadApi() {
@@ -630,6 +655,13 @@ ui.fullscreen.onclick = async () => {
       shell.classList.remove('caption-mode');
     } else if (shell.classList.contains('caption-mode')) {
       leaveCaptionMode();
+    } else if (useCssFullscreen()) {
+      // On HarmonyOS/Android browsers, fullscreening the YouTube iframe makes
+      // the parent DOM invisible. Keep the shell as the fullscreen surface so
+      // our live captions and exit control stay in the same visible layer.
+      cssFullscreenActive = true;
+      shell.classList.add('caption-mode');
+      renderCaptions(Number(player?.getCurrentTime?.()) || -1);
     } else {
       const enter = shell.requestFullscreen || shell.webkitRequestFullscreen;
       if (!enter) {
