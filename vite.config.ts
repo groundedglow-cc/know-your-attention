@@ -1,9 +1,27 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
+
+function currentGitHash() {
+  try {
+    return execSync('git rev-parse --short=8 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim() || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'inject-dev-git-hash',
+      apply: 'serve',
+      transformIndexHtml(html) {
+        return html.replaceAll('__VERSION__', currentGitHash());
+      },
+    },
     {
       name: 'serve-game-entries',
       // Files in `public/` are served as assets by Vite, but its dev server

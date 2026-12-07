@@ -802,7 +802,7 @@ for (const type of ['pointerup', 'touchend', 'click']) {
   document.addEventListener(type, queueSelection, { capture: true, passive: true });
 }
 const buildHash = window.__GIT_HASH__;
-ui.version.textContent = '版本 ' + (buildHash && buildHash !== '__VERSION__' ? buildHash : 'dev');
+ui.version.textContent = '版本 ' + (buildHash || 'dev-未构建');
 
 renderTrack();
 setCaptionLanguage(captionLanguage);
