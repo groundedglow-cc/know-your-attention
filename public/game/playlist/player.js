@@ -717,7 +717,6 @@ for (const button of ui.feedback.querySelectorAll('[data-level]')) {
 }
 
 let libraryDraft;
-let libraryDrag;
 
 function moveLibrarySong(id, targetId, before = true) {
   const order = libraryDraft.order;
@@ -735,62 +734,27 @@ function renderSongManager() {
     const row = document.createElement('li');
     row.dataset.id = id;
     row.className = hidden ? 'managed-song is-hidden' : 'managed-song';
-    const handle = document.createElement('button');
-    handle.type = 'button';
-    handle.className = 'song-drag';
-    handle.textContent = '⠿';
-    handle.setAttribute('aria-label', `拖动排序：${track.title}，也可按上下方向键移动`);
-    handle.onkeydown = event => {
-      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault();
-      const index = libraryDraft.order.indexOf(id);
-      const target = libraryDraft.order[index + (event.key === 'ArrowUp' ? -1 : 1)];
-      if (!target) return;
-      moveLibrarySong(id, target);
-      renderSongManager();
-      [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector('button').focus();
-    };
-    handle.onpointerdown = event => {
-      if (event.button !== 0) return;
-      libraryDrag = { id, pointerId: event.pointerId, handle, targetId: undefined, before: true };
-      handle.setPointerCapture(event.pointerId);
-      row.classList.add('dragging');
-      ui['library-status'].textContent = `正在移动：${track.title}。拖到目标位置后松开鼠标。`;
-    };
-    handle.onpointermove = event => {
-      if (libraryDrag?.handle !== handle) return;
-      const list = ui['song-manager'];
-      const bounds = list.getBoundingClientRect();
-      if (event.clientY < bounds.top + 35) list.scrollTop -= 14;
-      if (event.clientY > bounds.bottom - 35) list.scrollTop += 14;
-      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('#song-manager li');
-      if (!target || target === row) return;
-      const rowIndex = [...list.children].indexOf(row);
-      const targetIndex = [...list.children].indexOf(target);
-      const before = rowIndex > targetIndex;
-      list.insertBefore(row, before ? target : target.nextSibling);
-      list.querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
-      target.classList.add('drag-target');
-      libraryDrag.targetId = target.dataset.id;
-      libraryDrag.before = before;
-      const position = [...list.children].indexOf(row) + 1;
-      ui['library-status'].textContent = `正在移动：${track.title} → 第 ${position} 首（松开鼠标放置）`;
-    };
-    const finish = () => {
-      if (libraryDrag?.handle !== handle) return;
-      const drag = libraryDrag;
-      const target = drag.targetId ? songs.find(item => item.id === drag.targetId) : null;
-      if (target) moveLibrarySong(id, drag.targetId, drag.before);
-      libraryDrag = undefined;
-      row.classList.remove('dragging');
-      ui['song-manager'].querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
-      ui['library-status'].textContent = target
-        ? `已放置：${track.title}（当前第 ${libraryDraft.order.indexOf(id) + 1} 首）`
-        : `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
-    };
-    handle.onpointerup = finish;
-    handle.onpointercancel = finish;
-    handle.onlostpointercapture = finish;
+    const moveControls = document.createElement('span');
+    moveControls.className = 'song-move-controls';
+    for (const [direction, symbol, label] of [['up', '↑', '上移'], ['down', '↓', '下移']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'song-move';
+      button.dataset.move = direction;
+      button.textContent = symbol;
+      button.setAttribute('aria-label', `${label}：${track.title}`);
+      button.disabled = direction === 'up' ? libraryDraft.order.indexOf(id) === 0 : libraryDraft.order.indexOf(id) === libraryDraft.order.length - 1;
+      button.onclick = () => {
+        const index = libraryDraft.order.indexOf(id);
+        const target = libraryDraft.order[index + (direction === 'up' ? -1 : 1)];
+        if (!target) return;
+        moveLibrarySong(id, target, direction === 'up');
+        renderSongManager();
+        ui['library-status'].textContent = `已移动：${track.title}（当前第 ${libraryDraft.order.indexOf(id) + 1} 首）`;
+        [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector(`[data-move="${direction}"]`).focus();
+      };
+      moveControls.append(button);
+    }
     const title = document.createElement('span');
     title.textContent = track.title;
     const eye = document.createElement('button');
@@ -805,7 +769,7 @@ function renderSongManager() {
       renderSongManager();
       [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector('.song-visibility').focus();
     };
-    row.append(handle, title, eye);
+    row.append(moveControls, title, eye);
     return row;
   }));
   ui['library-status'].textContent = `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
