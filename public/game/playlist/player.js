@@ -719,13 +719,13 @@ for (const button of ui.feedback.querySelectorAll('[data-level]')) {
 let libraryDraft;
 let libraryDrag;
 
-function moveLibrarySong(id, targetId) {
+function moveLibrarySong(id, targetId, before = true) {
   const order = libraryDraft.order;
   const from = order.indexOf(id);
   const to = order.indexOf(targetId);
   if (from < 0 || to < 0 || from === to) return;
   order.splice(from, 1);
-  order.splice(to, 0, id);
+  order.splice(order.indexOf(targetId) + (before ? 0 : 1), 0, id);
 }
 
 function renderSongManager() {
@@ -752,7 +752,7 @@ function renderSongManager() {
     };
     handle.onpointerdown = event => {
       if (event.button !== 0) return;
-      libraryDrag = { id, pointerId: event.pointerId, handle };
+      libraryDrag = { id, pointerId: event.pointerId, handle, targetId: undefined, before: true };
       handle.setPointerCapture(event.pointerId);
       row.classList.add('dragging');
       ui['library-status'].textContent = `正在移动：${track.title}。拖到目标位置后松开鼠标。`;
@@ -765,18 +765,22 @@ function renderSongManager() {
       if (event.clientY > bounds.bottom - 35) list.scrollTop += 14;
       const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('#song-manager li');
       if (!target || target === row) return;
-      const before = libraryDraft.order.indexOf(id) > libraryDraft.order.indexOf(target.dataset.id);
-      moveLibrarySong(id, target.dataset.id);
+      const rowIndex = [...list.children].indexOf(row);
+      const targetIndex = [...list.children].indexOf(target);
+      const before = rowIndex > targetIndex;
       list.insertBefore(row, before ? target : target.nextSibling);
       list.querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
       target.classList.add('drag-target');
       libraryDrag.targetId = target.dataset.id;
-      const position = libraryDraft.order.indexOf(id) + 1;
+      libraryDrag.before = before;
+      const position = [...list.children].indexOf(row) + 1;
       ui['library-status'].textContent = `正在移动：${track.title} → 第 ${position} 首（松开鼠标放置）`;
     };
     const finish = () => {
       if (libraryDrag?.handle !== handle) return;
-      const target = libraryDrag.targetId ? songs.find(item => item.id === libraryDrag.targetId) : null;
+      const drag = libraryDrag;
+      const target = drag.targetId ? songs.find(item => item.id === drag.targetId) : null;
+      if (target) moveLibrarySong(id, drag.targetId, drag.before);
       libraryDrag = undefined;
       row.classList.remove('dragging');
       ui['song-manager'].querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
