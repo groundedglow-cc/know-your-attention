@@ -796,7 +796,7 @@ function renderSongManager() {
   ui['library-status'].textContent = `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
 }
 
-ui['show-settings'].onclick = () => {
+const openSettings = () => {
   libraryDraft = { order: songOrder(data.library).map(index => songs[index].id), hidden: [...(data.library?.hidden || [])] };
   ui['more-settings'].open = false;
   renderSongManager();
@@ -807,6 +807,7 @@ ui['show-settings'].onclick = () => {
   }
   ui.settings.showModal();
 };
+for (const button of document.querySelectorAll('[data-open-settings]')) button.onclick = openSettings;
 ui['settings-form'].onsubmit = event => {
   event.preventDefault();
   const values = new FormData(event.currentTarget);
