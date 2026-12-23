@@ -24,6 +24,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 button.primary { background: var(--green); color: white; border-color: var(--green); }
 .top-links { gap: 14px; }
 .language-switch { display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; border-right: 1px solid var(--edge); }
+.language-label { color: var(--muted); font-size: .82rem; font-weight: 650; white-space: nowrap; }
 .link-button { min-height: 32px; padding: 3px 1px; border: 0; border-radius: 0; background: transparent; font-size: .92rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .link-button:hover { border-color: transparent; opacity: .78; }
 .language-link { color: var(--muted); text-decoration: none; padding-inline: 5px; }
@@ -111,3 +112,27 @@ dialog form, #records { margin-bottom: 14px; }
 .error-actions { margin-top: 16px; }
 @media (max-width: 740px) { .layout { grid-template-columns: 1fr; } }
 .build-version { margin-top: 18px; text-align: center; color: #8b9b94; font-size: .8rem; font-variant-numeric: tabular-nums; }
+#settings { width: min(640px, calc(100% - 24px)); padding: 20px; }
+#settings-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 0; }
+#settings-form > h2, #settings-form > details, #settings-form > .actions { grid-column: 1 / -1; }
+#settings-form > label { margin: 0; font-size: .9rem; }
+#settings-form input { width: 4.5em; flex-shrink: 0; padding: 6px; }
+#settings-form > .actions { justify-content: flex-end; }
+.more-settings { margin: 2px 0; border-top: 1px solid var(--edge); padding-top: 10px; }
+.more-settings summary { cursor: pointer; font-weight: 700; }
+.more-settings summary:focus-visible { outline: 3px solid #218471; outline-offset: 3px; }
+.more-settings p { font-size: .85rem; margin-top: 6px; }
+#song-manager { list-style: none; margin: 8px 0; padding: 0; max-height: min(360px, 45vh); overflow-y: auto; overscroll-behavior: contain; }
+.managed-song { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--edge); background: var(--paper); }
+.managed-song > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.managed-song.is-hidden > span { opacity: .5; text-decoration: line-through; }
+.song-drag, .song-visibility { display: grid; place-items: center; flex: 0 0 44px; padding: 6px; }
+.song-drag { cursor: grab; touch-action: none; user-select: none; font-size: 1.4rem; }
+.managed-song.dragging { background: #e2f1e8; outline: 1px solid var(--green); }
+.managed-song.dragging .song-drag { cursor: grabbing; }
+.song-visibility[aria-pressed="true"] { color: var(--muted); background: #eee9df; }
+
+@media (max-width: 560px) {
+  #settings { padding: 16px; }
+  #settings-form { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}

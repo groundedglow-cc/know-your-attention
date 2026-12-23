@@ -31,6 +31,11 @@ export const songs = [
   ['xrwxtzWHJyU', '５わのアヒル——五只小鸭'],
   ['3Ik_5vr1xpg', 'できます！——我会！'],
   ['cwW1YnKWTYQ', '５ひきのチビザル——五只小猴子'],
+  ['Ol1rmtLRiaM', '🏫 おはようの歌（すずめもちゅんちゅん）——早晨'],
+  ['1kf5GUoSWiM', '🏫 給食の歌——午餐'],
+  ['tnqkElqRK_s', '🏫 おかえりのうた——放学'],
+  ['LRmN6OfOc7g', '🏫 あわてんぼうのサンタクロース——12月'],
+  ['ZDDrUWIaxXA', '🏫 雪だるまのチャチャチャ——1月'],
 ].map(([id, title]) => ({ id, title, url: 'https://www.youtube.com/watch?v=' + id }));
 
 export const levels = ['不熟练', '一般熟练', '熟练'];
@@ -454,22 +459,56 @@ export function repeatTarget(data, id) {
   return data.settings.repeats[latest(data.history, id) ?? 0];
 }
 
+// Default display/playback order is separate from catalog indexes used by saved progress.
+const defaultSongIds = songs.map(song => song.id);
+function moveDefaultSong(id, position) {
+  defaultSongIds.splice(defaultSongIds.indexOf(id), 1);
+  defaultSongIds.splice(position - 1, 0, id);
+}
+moveDefaultSong('ZDCivKXPVLw', 2);
+moveDefaultSong('MWbqDo34rSs', 3);
+moveDefaultSong('vKe6Vtfcyb8', 3);
+for (const [id, afterId] of [['m-xZhz8yeqw', 'Q9ocYaQs3g4'], ['p8dQVYxVMlw', 'm-xZhz8yeqw']]) {
+  moveDefaultSong(id, defaultSongIds.indexOf(afterId) + 2);
+}
+moveDefaultSong('1-Ae5Deniqc', defaultSongIds.length);
+moveDefaultSong('DDb7-MSpy14', defaultSongIds.indexOf('LqxbNVC0S-8') + 3);
+moveDefaultSong('FAcL1CGivx0', defaultSongIds.indexOf('LqxbNVC0S-8') + 2);
+moveDefaultSong('3Ik_5vr1xpg', defaultSongIds.indexOf('3zTnn11cQz8') + 2);
+moveDefaultSong('b1-Q9IS9aOY', 27);
+
+// Explicit saved preferences take precedence over the default order.
+export function songOrder(preferences = {}) {
+  const ids = Array.isArray(preferences.order) ? preferences.order : [];
+  return [...new Set([...ids, ...defaultSongIds])]
+    .map(id => songs.findIndex(song => song.id === id)).filter(index => index >= 0);
+}
+
+export function visibleSongOrder(preferences = {}) {
+  const hidden = new Set(Array.isArray(preferences.hidden) ? preferences.hidden : []);
+  return songOrder(preferences).filter(index => !hidden.has(songs[index].id));
+}
+
 export function nextSong(data, unavailable = new Set()) {
   let { index, round } = data.cursor;
-  if (unavailable.size === songs.length) return null;
+  const order = songOrder(data.library);
+  const hidden = new Set(data.library?.hidden || []);
+  if (!order.some(index => !hidden.has(songs[index].id) && !unavailable.has(songs[index].id))) return null;
+  let position = order.indexOf(index);
 
   // With intervals of at most four rounds, the first playable song
   // will become due within four complete passes.
   for (let step = 0; step < songs.length * 4; step++) {
-    index++;
-    if (index === songs.length) {
-      index = 0;
+    position++;
+    if (position === order.length) {
+      position = 0;
       round++;
     }
+    index = order[position];
     const { id } = songs[index];
     const lastRound = data.lastRound[id];
     const interval = intervals[latest(data.history, id) ?? 0];
-    if (!unavailable.has(id) && (lastRound === undefined || round - lastRound >= interval)) {
+    if (!hidden.has(id) && !unavailable.has(id) && (lastRound === undefined || round - lastRound >= interval)) {
       return { index, round, completed: 0 };
     }
   }

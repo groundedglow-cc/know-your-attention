@@ -1,4 +1,4 @@
-import { songs, levels, defaults, latest, repeatTarget, nextSong, captions } from './playlist.js?build=__VERSION__';
+import { songs, songOrder, visibleSongOrder, levels, defaults, latest, repeatTarget, nextSong, captions } from './playlist.js?build=__VERSION__';
 
 const key = 'know-your-attention.playlist.v1';
 const resumeKey = 'know-your-attention.playlist.resume.v1';
@@ -115,8 +115,10 @@ function save() {
 }
 
 function renderQueue() {
-  ui.total.textContent = `${songs.length} 首`;
-  ui.songs.replaceChildren(...songs.map(({ id, title }, index) => {
+  const order = visibleSongOrder(data.library);
+  ui.total.textContent = `${order.length} 首`;
+  ui.songs.replaceChildren(...order.map(index => {
+    const { id, title } = songs[index];
     const row = document.createElement('li');
     const rating = latest(data.history, id);
     let content = row;
@@ -142,6 +144,11 @@ function renderQueue() {
     }
     return row;
   }));
+  if (!order.length) {
+    const empty = document.createElement('p');
+    empty.textContent = '所有歌曲已隐藏，可在设置 → 更多设置中恢复。';
+    ui.songs.append(empty);
+  }
 }
 
 function selectSong(index) {
@@ -404,6 +411,7 @@ function loadApi() {
 
 async function playPass() {
   if (due()) return openGate();
+  if (!visibleSongOrder(data.library).includes(data.cursor.index)) return advance();
   const request = ++playRequest;
   phase = 'loading';
   hasStartedPass = false;
@@ -708,7 +716,90 @@ for (const button of ui.feedback.querySelectorAll('[data-level]')) {
   };
 }
 
+let libraryDraft;
+let libraryDrag;
+
+function moveLibrarySong(id, targetId) {
+  const order = libraryDraft.order;
+  const from = order.indexOf(id);
+  const to = order.indexOf(targetId);
+  if (from < 0 || to < 0 || from === to) return;
+  order.splice(from, 1);
+  order.splice(to, 0, id);
+}
+
+function renderSongManager() {
+  ui['song-manager'].replaceChildren(...libraryDraft.order.map(id => {
+    const track = songs.find(item => item.id === id);
+    const hidden = libraryDraft.hidden.includes(id);
+    const row = document.createElement('li');
+    row.dataset.id = id;
+    row.className = hidden ? 'managed-song is-hidden' : 'managed-song';
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'song-drag';
+    handle.textContent = '⠿';
+    handle.setAttribute('aria-label', `拖动排序：${track.title}，也可按上下方向键移动`);
+    handle.onkeydown = event => {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      const index = libraryDraft.order.indexOf(id);
+      const target = libraryDraft.order[index + (event.key === 'ArrowUp' ? -1 : 1)];
+      if (!target) return;
+      moveLibrarySong(id, target);
+      renderSongManager();
+      [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector('button').focus();
+    };
+    handle.onpointerdown = event => {
+      if (event.button !== 0) return;
+      libraryDrag = { id, pointerId: event.pointerId, handle };
+      handle.setPointerCapture(event.pointerId);
+      row.classList.add('dragging');
+    };
+    handle.onpointermove = event => {
+      if (libraryDrag?.handle !== handle) return;
+      const list = ui['song-manager'];
+      const bounds = list.getBoundingClientRect();
+      if (event.clientY < bounds.top + 35) list.scrollTop -= 14;
+      if (event.clientY > bounds.bottom - 35) list.scrollTop += 14;
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('#song-manager li');
+      if (!target || target === row) return;
+      const before = libraryDraft.order.indexOf(id) > libraryDraft.order.indexOf(target.dataset.id);
+      moveLibrarySong(id, target.dataset.id);
+      list.insertBefore(row, before ? target : target.nextSibling);
+    };
+    const finish = () => {
+      if (libraryDrag?.handle !== handle) return;
+      libraryDrag = undefined;
+      row.classList.remove('dragging');
+    };
+    handle.onpointerup = finish;
+    handle.onpointercancel = finish;
+    handle.onlostpointercapture = finish;
+    const title = document.createElement('span');
+    title.textContent = track.title;
+    const eye = document.createElement('button');
+    eye.type = 'button';
+    eye.className = 'song-visibility';
+    eye.title = `${hidden ? '恢复显示' : '隐藏'}：${track.title}`;
+    eye.setAttribute('aria-label', eye.title);
+    eye.setAttribute('aria-pressed', String(hidden));
+    eye.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${hidden ? '<path d="m3 3 18 18"/>' : ''}</svg>`;
+    eye.onclick = () => {
+      libraryDraft.hidden = hidden ? libraryDraft.hidden.filter(item => item !== id) : [...libraryDraft.hidden, id];
+      renderSongManager();
+      [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector('.song-visibility').focus();
+    };
+    row.append(handle, title, eye);
+    return row;
+  }));
+  ui['library-status'].textContent = `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
+}
+
 ui['show-settings'].onclick = () => {
+  libraryDraft = { order: songOrder(data.library).map(index => songs[index].id), hidden: [...(data.library?.hidden || [])] };
+  ui['more-settings'].open = false;
+  renderSongManager();
   const { minutes, repeats } = data.settings;
   const fields = ui['settings-form'].elements;
   for (const [name, value] of Object.entries({ minutes, new: repeats[0], middle: repeats[1], known: repeats[2] })) {
@@ -719,6 +810,7 @@ ui['show-settings'].onclick = () => {
 ui['settings-form'].onsubmit = event => {
   event.preventDefault();
   const values = new FormData(event.currentTarget);
+  data.library = libraryDraft;
   data.settings = { minutes: Number(values.get('minutes')), repeats: ['new', 'middle', 'known'].map(name => Number(values.get(name))) };
   if (phase === 'idle') pendingMinutes = data.settings.minutes;
   save();
