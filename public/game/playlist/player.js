@@ -769,7 +769,7 @@ function renderSongManager() {
       renderSongManager();
       [...ui['song-manager'].children].find(item => item.dataset.id === id)?.querySelector('.song-visibility').focus();
     };
-    row.append(moveControls, title, eye);
+    row.append(title, moveControls, eye);
     return row;
   }));
   ui['library-status'].textContent = `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
