@@ -755,6 +755,7 @@ function renderSongManager() {
       libraryDrag = { id, pointerId: event.pointerId, handle };
       handle.setPointerCapture(event.pointerId);
       row.classList.add('dragging');
+      ui['library-status'].textContent = `正在移动：${track.title}。拖到目标位置后松开鼠标。`;
     };
     handle.onpointermove = event => {
       if (libraryDrag?.handle !== handle) return;
@@ -767,11 +768,21 @@ function renderSongManager() {
       const before = libraryDraft.order.indexOf(id) > libraryDraft.order.indexOf(target.dataset.id);
       moveLibrarySong(id, target.dataset.id);
       list.insertBefore(row, before ? target : target.nextSibling);
+      list.querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
+      target.classList.add('drag-target');
+      libraryDrag.targetId = target.dataset.id;
+      const position = libraryDraft.order.indexOf(id) + 1;
+      ui['library-status'].textContent = `正在移动：${track.title} → 第 ${position} 首（松开鼠标放置）`;
     };
     const finish = () => {
       if (libraryDrag?.handle !== handle) return;
+      const target = libraryDrag.targetId ? songs.find(item => item.id === libraryDrag.targetId) : null;
       libraryDrag = undefined;
       row.classList.remove('dragging');
+      ui['song-manager'].querySelectorAll('.drag-target').forEach(item => item.classList.remove('drag-target'));
+      ui['library-status'].textContent = target
+        ? `已放置：${track.title}（当前第 ${libraryDraft.order.indexOf(id) + 1} 首）`
+        : `显示 ${visibleSongOrder(libraryDraft).length} / ${songs.length} 首`;
     };
     handle.onpointerup = finish;
     handle.onpointercancel = finish;

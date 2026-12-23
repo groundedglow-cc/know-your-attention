@@ -129,7 +129,8 @@ dialog form, #records { margin-bottom: 14px; }
 .managed-song.is-hidden > span { opacity: .5; text-decoration: line-through; }
 .song-drag, .song-visibility { display: grid; place-items: center; flex: 0 0 44px; padding: 6px; }
 .song-drag { cursor: grab; touch-action: none; user-select: none; font-size: 1.4rem; }
-.managed-song.dragging { background: #e2f1e8; outline: 1px solid var(--green); }
+.managed-song.dragging { background: #e2f1e8; outline: 2px solid var(--green); opacity: .62; box-shadow: 0 5px 12px rgba(40, 100, 85, .2); }
+.managed-song.drag-target { border-top: 3px solid #7e4cb9; background: #f1e8fb; }
 .managed-song.dragging .song-drag { cursor: grabbing; }
 .song-visibility[aria-pressed="true"] { color: var(--muted); background: #eee9df; }
 
